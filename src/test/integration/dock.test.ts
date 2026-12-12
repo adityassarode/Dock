@@ -1,0 +1,60 @@
+import * as assert from "assert";
+import { execFileSync } from "child_process";
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+import * as vscode from "vscode";
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+suite("Dock in a real VS Code", () => {
+  suiteSetup(async () => {
+    const ext = vscode.extensions.getExtension("adityassarode.dock");
+    assert.ok(ext, "extension is installed");
+    await ext?.activate();
+  });
+
+  test("all commands from package.json are registered", async () => {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../package.json"), "utf8"));
+    const all = await vscode.commands.getCommands(true);
+    const missing = pkg.contributes.commands.map((c: { command: string }) => c.command).filter((c: string) => !all.includes(c));
+    assert.deepStrictEqual(missing, []);
+  });
+
+  test("settings have the documented defaults", () => {
+    const c = vscode.workspace.getConfiguration("dock");
+    assert.strictEqual(c.get("clickBehavior"), "expand");
+    assert.strictEqual(c.get("sortBy"), "manual");
+    assert.strictEqual(c.get("attention.enabled"), true);
+    assert.strictEqual(c.get("safety.autoCheck"), true);
+  });
+
+  test("adding a folder and a file opens no window", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dock-int-"));
+    fs.writeFileSync(path.join(dir, "package.json"), "{}");
+    fs.writeFileSync(path.join(dir, "notes.md"), "# hi");
+    const before = vscode.workspace.workspaceFolders?.length ?? 0;
+    await vscode.commands.executeCommand("dock.addToDock", vscode.Uri.file(dir), [vscode.Uri.file(dir), vscode.Uri.file(path.join(dir, "notes.md"))]);
+    assert.strictEqual(vscode.workspace.workspaceFolders?.length ?? 0, before, "window folders are unchanged");
+  });
+
+  test("the bell opens and closes without errors, with a project that has a problem", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dock-int-git-"));
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    fs.writeFileSync(path.join(dir, ".env"), "KEY=1\n");
+    await vscode.commands.executeCommand("dock.addToDock", vscode.Uri.file(dir));
+    await vscode.commands.executeCommand("dock.refresh");
+    await vscode.commands.executeCommand("dock.notifications");
+    await sleep(500);
+    await vscode.commands.executeCommand("workbench.action.closeQuickOpen");
+  });
+
+  test("the Dock view can be focused and refreshed", async () => {
+    await vscode.commands.executeCommand("dock.projects.focus");
+    await vscode.commands.executeCommand("dock.files.refresh");
+  });
+
+  test("the log and the problem report commands work", async () => {
+    await vscode.commands.executeCommand("dock.showLog");
+  });
+});

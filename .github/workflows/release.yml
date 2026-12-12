@@ -1,0 +1,22 @@
+name: Release
+
+# Push a tag such as v1.1.0 to publish to the VS Code Marketplace and Open VSX.
+# Add two repository secrets first: VSCE_PAT and OVSX_PAT.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx vsce package --no-dependencies
+      - run: npx vsce publish --no-dependencies -p ${{ secrets.VSCE_PAT }}
+      - run: npx ovsx publish *.vsix -p ${{ secrets.OVSX_PAT }}

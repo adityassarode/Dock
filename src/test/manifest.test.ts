@@ -1,0 +1,149 @@
+import { test } from "node:test";
+import * as assert from "node:assert/strict";
+import * as fs from "fs";
+import * as path from "path";
+
+// Checks that package.json and the code agree. A mismatch is a button that does nothing on someone's computer.
+const root = path.resolve(__dirname, "..", "..");
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const c = pkg.contributes;
+
+function sources(dir: string): string {
+  let all = "";
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== "test") all += sources(p); }
+    else if (e.name.endsWith(".ts")) all += fs.readFileSync(p, "utf8");
+  }
+  return all;
+}
+const code = sources(path.join(root, "src"));
+const declared: string[] = c.commands.map((x: { command: string }) => x.command);
+
+test("manifest: command ids are unique", () => {
+  assert.equal(new Set(declared).size, declared.length, declared.filter((d, i) => declared.indexOf(d) !== i).join(","));
+});
+
+test("manifest: every declared command is registered in the code", () => {
+  const missing = declared.filter((id) => !new RegExp(`(reg|registerCommand)\\(\\s*["'\`]${id.replace(/\./g, "\\.")}["'\`]`).test(code));
+  assert.deepEqual(missing, [], "declared in package.json but never registered");
+});
+
+test("manifest: every command the code registers is declared (so it can be found and bound)", () => {
+  const registered = [...code.matchAll(/(?:reg|registerCommand)\(\s*["'`](dock\.[\w.]+)["'`]/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(registered)].filter((id) => !declared.includes(id)), []);
+});
+
+test("manifest: menus, keybindings and links only point at commands that exist", () => {
+  const external = /^(workbench|vscode|editor|revealFileInOS|setContext|git|explorer)\b|^dock\.projects\.focus$/;
+  const used = new Set<string>();
+  for (const items of Object.values(c.menus) as Array<Array<{ command?: string }>>) for (const m of items) if (m.command) used.add(m.command);
+  for (const k of c.keybindings ?? []) used.add(k.command);
+  for (const w of c.viewsWelcome ?? []) for (const m of String(w.contents).matchAll(/\(command:([\w.]+)/g)) used.add(m[1]);
+  for (const w of c.walkthroughs ?? []) for (const s of w.steps) for (const m of String(s.description).matchAll(/\(command:([\w.]+)/g)) used.add(m[1]);
+  const unknown = [...used].filter((id) => !declared.includes(id) && !external.test(id));
+  assert.deepEqual(unknown, []);
+});
+
+test("manifest: submenus referenced by menus are declared", () => {
+  const ids = (c.submenus ?? []).map((s: { id: string }) => s.id);
+  for (const items of Object.values(c.menus) as Array<Array<{ submenu?: string }>>) for (const m of items) if (m.submenu) assert.ok(ids.includes(m.submenu), m.submenu);
+  for (const id of ids) assert.ok(Array.isArray(c.menus[id]), `${id} has a menu`);
+});
+
+test("manifest: the Dock toolbar is + , bell, refresh, create file, create folder, switch, in that order, with no duplicates", () => {
+  const nav = c.menus["view/title"].filter((m: { group?: string }) => /^navigation@/.test(m.group ?? ""));
+  const order = (cmd: string): number => Number(nav.find((m: { command: string }) => m.command === cmd)?.group.split("@")[1]);
+  const seq = ["dock.add", "dock.notifications", "dock.refresh", "dock.files.newFile", "dock.files.newFolder", "dock.quickSwitch"].map(order);
+  assert.ok(seq.every((n, i) => Number.isFinite(n) && (i === 0 || n > seq[i - 1])), `order is ${seq.join(",")}`);
+  for (const id of ["dock.refresh", "dock.files.newFile", "dock.files.newFolder"]) assert.equal(c.menus["view/title"].filter((m: { command: string }) => m.command === id).length, 1, `${id} appears once in the toolbar menu`);
+  const notif = nav.filter((m: { command: string }) => /^dock\.notifications/.test(m.command));
+  assert.ok(notif.every((m: { group: string }) => m.group === "navigation@2"), "both notification icons share one slot, shown one at a time");
+  const icon = (id: string): string => c.commands.find((x: { command: string }) => x.command === id).icon;
+  assert.equal(icon("dock.refresh"), "$(refresh)");
+  assert.equal(icon("dock.files.newFile"), "$(new-file)");
+  assert.equal(icon("dock.files.newFolder"), "$(new-folder)");
+  const title = (id: string): string => c.commands.find((x: { command: string }) => x.command === id).title;
+  assert.equal(title("dock.files.newFile"), "Create New File");
+  assert.equal(title("dock.files.newFolder"), "Create New Folder");
+});
+
+test("manifest: files in Dock get a pin button in place of the X, and the X is still in the right-click menu", () => {
+  const rows = c.menus["view/item/context"].filter((m: { when?: string }) => /dockFileItem/.test(m.when ?? ""));
+  const inline = rows.filter((m: { group: string }) => m.group.startsWith("inline")).map((m: { command: string }) => m.command).sort();
+  assert.deepEqual(inline, ["dock.file.pin", "dock.file.unpin"], "no remove button on the row any more");
+  assert.ok(rows.some((m: { command: string; group: string }) => m.command === "dock.file.remove" && m.group.startsWith("3_remove")), "Remove from Dock is still in the right-click menu");
+  assert.equal(c.commands.find((x: { command: string }) => x.command === "dock.file.pin").icon, "$(pin)");
+  assert.equal(c.commands.find((x: { command: string }) => x.command === "dock.file.unpin").icon, "$(pinned)");
+  // a pinned or an unpinned file both keep Open and Open to the Side
+  const open = rows.find((m: { command: string }) => m.command === "dock.file.open");
+  for (const cv of ["dockFileItem", "dockFileItem.pinned"]) assert.ok(new RegExp(open.when.match(/=~ \/(.*)\//)[1]).test(cv), `${cv} can be opened`);
+  assert.ok(!new RegExp(open.when.match(/=~ \/(.*)\//)[1]).test("dockFileItem.missing"), "a missing file cannot be opened");
+});
+
+test("manifest: the empty row has a right-click menu, there is no 'New file or folder…' row, and the context value matches the code", () => {
+  const rows = c.menus["view/item/context"].filter((m: { when: string }) => /dockEmptySpace/.test(m.when));
+  assert.deepEqual(rows.map((m: { command: string }) => m.command).sort(), ["dock.files.newFile", "dock.files.newFolder"]);
+  assert.ok(code.includes('"dockEmptySpace"'));
+  assert.ok(!code.includes("New file or folder…"), "the labelled row is gone");
+  assert.ok(!declared.includes("dock.files.newMenu"));
+});
+
+test("manifest: the Draw and Annotate feature is completely gone", () => {
+  assert.ok(!/dock\.draw|annotat|dock\.annotate|pdf-lib|pdfjs/i.test(JSON.stringify(pkg)), "nothing about it in package.json");
+  assert.ok(!fs.existsSync(path.join(root, "src", "draw")));
+  assert.ok(!fs.existsSync(path.join(root, "media", "draw")));
+  assert.ok(!fs.existsSync(path.join(root, "media", "vendor")));
+  assert.ok(!/createWebviewPanel\("dock\.draw"|DrawController|LineNotes/.test(code));
+});
+
+test("manifest: existing New Project button and its command are untouched", () => {
+  const add = c.commands.find((x: { command: string }) => x.command === "dock.add");
+  assert.ok(add && add.icon === "$(add)");
+  const entry = c.menus["view/title"].find((m: { command: string }) => m.command === "dock.add");
+  assert.equal(entry.group, "navigation@1");
+});
+
+test("manifest: version matches the changelog and the lockfile, and nothing unused is locked", () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[""].version, pkg.version);
+  assert.ok(!lock.packages["node_modules/pdf-lib"], "no leftover dependency from the removed feature");
+  const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+  assert.match(changelog, new RegExp(`^## \\[?${pkg.version.replace(/\./g, "\\.")}\\]?`, "m"), "CHANGELOG has an entry for this version");
+});
+
+/** A small .vscodeignore matcher: enough for the patterns Dock uses. */
+function ignored(rel: string, patterns: string[]): boolean {
+  let hit = false;
+  for (const raw of patterns) {
+    const neg = raw.startsWith("!");
+    const p = (neg ? raw.slice(1) : raw).trim();
+    if (!p || p.startsWith("#")) continue;
+    const re = new RegExp("^" + p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "(?:.*/)?").replace(/\/\*\*$/, "(?:/.*)?").replace(/\*\*/g, ".*").replace(/\*/g, "[^/]*") + "(?:/.*)?$");
+    if (re.test(rel)) hit = !neg;
+  }
+  return hit;
+}
+
+test("packaging: every file the extension needs at run time is NOT excluded by .vscodeignore", () => {
+  const patterns = fs.readFileSync(path.join(root, ".vscodeignore"), "utf8").split(/\r?\n/);
+  const need = [
+    "package.json", "README.md", "CHANGELOG.md", "LICENSE", pkg.icon, pkg.main.replace(/^\.\//, ""),
+    "media/find/find.js", "media/find/find.css", "media/walkthrough/files.md", "media/dock.svg",
+    // the folder icons of the project rows (icons.ts builds these names): without them the rows show no icon
+    ...["base", "open", "work"].flatMap((state) => ["light", "dark"].map((theme) => `media/icons/folder-${state}-${theme}.svg`)),
+  ];
+  for (const f of need) {
+    assert.ok(fs.existsSync(path.join(root, f)) || f.startsWith("dist/"), `${f} exists (dist/ is built)`);
+    assert.equal(ignored(f, patterns), false, `${f} must be packaged`);
+  }
+  for (const f of ["src/extension.ts", "node_modules/typescript/package.json", "test-webview/draw.test.mjs", "scripts/run-tests.mjs", "out/test/core.test.js"]) assert.equal(ignored(f, patterns), true, `${f} should NOT be packaged`);
+});
+
+test("README: no relative image links (they break on the Marketplace) and no retired dynamic badges", () => {
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  for (const m of readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) assert.match(m[1], /^https:\/\//, `image ${m[1]} must be an absolute https URL`);
+  for (const m of readme.matchAll(/<img[^>]+src=["']([^"']+)/g)) assert.match(m[1], /^https:\/\//, `<img src="${m[1]}"> must be an absolute https URL`);
+  assert.ok(!/img\.shields\.io\/visual-studio-marketplace/.test(readme), "shields.io retired its Visual Studio Marketplace badges");
+});

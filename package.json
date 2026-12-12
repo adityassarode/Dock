@@ -1,0 +1,1354 @@
+{
+  "name": "dock",
+  "displayName": "Dock – Project Manager & Switcher",
+  "description": "Organize, switch and manage all your projects from one sidebar. Includes Git health checks, secret detection, project sets and quick terminals for any language.",
+  "version": "0.2.0",
+  "publisher": "adityassarode",
+  "author": {
+    "name": "Aditya Sarode"
+  },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adityassarode/Dock.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adityassarode/Dock/issues"
+  },
+  "homepage": "https://github.com/adityassarode/Dock#readme",
+  "keywords": [
+    "project manager",
+    "projects",
+    "project switcher",
+    "switch project",
+    "recent projects",
+    "open recent",
+    "workspace",
+    "multi-root",
+    "folders",
+    "favorites",
+    "bookmarks",
+    "git",
+    "terminal",
+    "launcher",
+    "sets",
+    "productivity",
+    "repository",
+    "monorepo",
+    "window",
+    "quick open",
+    "dashboard",
+    "notifications",
+    "gitignore",
+    "secrets",
+    "disk space",
+    "node_modules",
+    "clone",
+    "new file"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.88.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dock",
+          "title": "Dock",
+          "icon": "media/dock.svg"
+        }
+      ]
+    },
+    "views": {
+      "dock": [
+        {
+          "id": "dock.projects",
+          "name": "Dock",
+          "initialSize": 4
+        },
+        {
+          "id": "dock.workspace",
+          "name": "Open Folders",
+          "when": "workspaceFolderCount > 1",
+          "initialSize": 1
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "dock.projects",
+        "contents": "Keep all your projects in one place and open any of them in a second.\n[Add Folder](command:dock.addFolder)\nOr [add a single file](command:dock.addFile), [find projects on this computer](command:dock.findProjects), [add the folder you have open](command:dock.addCurrent) or [import from Project Manager](command:dock.importProjectManager).\nNew here? [Take the quick tour](command:dock.tour)."
+      },
+      {
+        "view": "dock.workspace",
+        "contents": "No folders are open in this window.\n[Add Folder](command:dock.workspace.addFolder)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "dock.add",
+        "title": "Add to Dock…",
+        "icon": "$(add)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.quickSwitch",
+        "title": "Switch Project…",
+        "icon": "$(arrow-swap)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.addToDock",
+        "title": "Add to Dock",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.addFolder",
+        "title": "Add Folder to Dock…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.addFile",
+        "title": "Add File to Dock…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.addCurrent",
+        "title": "Add Open Folder to Dock",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.addCurrentFile",
+        "title": "Add Current File to Dock",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.findProjects",
+        "title": "Find My Projects…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.addWatchedFolder",
+        "title": "Watch a Folder for New Projects…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.importProjectManager",
+        "title": "Import from Project Manager…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.cloneRepo",
+        "title": "Add from Git URL…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.newProject",
+        "title": "New Project…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.terminalHere",
+        "title": "Open Terminal Here",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.startProject",
+        "title": "Start Project",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.stopProject",
+        "title": "Stop Project",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.runCommand",
+        "title": "Run Command…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.manageCommands",
+        "title": "Edit Commands…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.setEnvironment",
+        "title": "Set Python Environment…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.setNote",
+        "title": "Set Note…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.openOnWeb",
+        "title": "Open on Web…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.checkSecrets",
+        "title": "Check for Secrets",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.clearChecks",
+        "title": "Clear Secret Check Results",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.speedUp",
+        "title": "Speed Up VS Code…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.freeUpSpace",
+        "title": "Free Up Space…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.notifications",
+        "title": "Show Notifications",
+        "icon": "$(bell)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.notifications.new",
+        "title": "Show Notifications",
+        "icon": "$(bell-dot)"
+      },
+      {
+        "command": "dock.resetDismissed",
+        "title": "Show Hidden Notifications Again",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.createSet",
+        "title": "Create Set…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.openSet",
+        "title": "Open Set…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.exportProjects",
+        "title": "Export Projects…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.importProjects",
+        "title": "Import Projects…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.tour",
+        "title": "Take the Tour",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.showLog",
+        "title": "Show Dock Log",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.reportProblem",
+        "title": "Report a Problem",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.files.newFile",
+        "title": "Create New File",
+        "icon": "$(new-file)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.files.newFolder",
+        "title": "Create New Folder",
+        "icon": "$(new-folder)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.open",
+        "title": "Open in This Window"
+      },
+      {
+        "command": "dock.openNewWindow",
+        "title": "Open in New Window",
+        "icon": "$(multiple-windows)"
+      },
+      {
+        "command": "dock.addToWorkspace",
+        "title": "Add to Workspace"
+      },
+      {
+        "command": "dock.pin",
+        "title": "Pin to Top",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "dock.unpin",
+        "title": "Unpin",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "dock.setGroup",
+        "title": "Move to Group…"
+      },
+      {
+        "command": "dock.rename",
+        "title": "Rename…"
+      },
+      {
+        "command": "dock.relink",
+        "title": "Find Folder Again…",
+        "icon": "$(link)"
+      },
+      {
+        "command": "dock.remove",
+        "title": "Remove from Dock"
+      },
+      {
+        "command": "dock.copyPath",
+        "title": "Copy Path"
+      },
+      {
+        "command": "dock.reveal",
+        "title": "Reveal in File Explorer"
+      },
+      {
+        "command": "dock.fixGitignore",
+        "title": "Add .env to .gitignore"
+      },
+      {
+        "command": "dock.file.open",
+        "title": "Open"
+      },
+      {
+        "command": "dock.file.openToSide",
+        "title": "Open to the Side"
+      },
+      {
+        "command": "dock.file.reveal",
+        "title": "Reveal in File Explorer"
+      },
+      {
+        "command": "dock.file.copyPath",
+        "title": "Copy Path"
+      },
+      {
+        "command": "dock.file.remove",
+        "title": "Remove from Dock",
+        "icon": "$(close)"
+      },
+      {
+        "command": "dock.set.open",
+        "title": "Open Set in New Window",
+        "icon": "$(multiple-windows)"
+      },
+      {
+        "command": "dock.set.openHere",
+        "title": "Open Set in This Window"
+      },
+      {
+        "command": "dock.set.edit",
+        "title": "Choose Projects in Set…"
+      },
+      {
+        "command": "dock.set.rename",
+        "title": "Rename Set…"
+      },
+      {
+        "command": "dock.set.delete",
+        "title": "Delete Set"
+      },
+      {
+        "command": "dock.workspace.addFolder",
+        "title": "Add Folder to Workspace…",
+        "icon": "$(add)"
+      },
+      {
+        "command": "dock.workspace.makePrimary",
+        "title": "Make Primary Folder"
+      },
+      {
+        "command": "dock.workspace.moveUp",
+        "title": "Move Up",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "dock.workspace.moveDown",
+        "title": "Move Down",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "dock.workspace.remove",
+        "title": "Remove from Workspace"
+      },
+      {
+        "command": "dock.workspace.reveal",
+        "title": "Reveal in Explorer"
+      },
+      {
+        "command": "dock.files.open",
+        "title": "Open"
+      },
+      {
+        "command": "dock.files.openToSide",
+        "title": "Open to the Side"
+      },
+      {
+        "command": "dock.files.rename",
+        "title": "Rename…"
+      },
+      {
+        "command": "dock.files.trash",
+        "title": "Move to Trash"
+      },
+      {
+        "command": "dock.files.copyPath",
+        "title": "Copy Path"
+      },
+      {
+        "command": "dock.files.copyRelativePath",
+        "title": "Copy Relative Path"
+      },
+      {
+        "command": "dock.files.reveal",
+        "title": "Reveal in File Explorer"
+      },
+      {
+        "command": "dock.files.addToWorkspace",
+        "title": "Add Folder to Workspace"
+      },
+      {
+        "command": "dock.files.refresh",
+        "title": "Refresh Files",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dock.locations",
+        "title": "Manage Workspace Locations…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.file.pin",
+        "title": "Pin to Top",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "dock.file.unpin",
+        "title": "Unpin",
+        "icon": "$(pinned)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "dock.addToWorkspace",
+          "when": "false"
+        },
+        {
+          "command": "dock.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.open",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.openToSide",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.pin",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.remove",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.reveal",
+          "when": "false"
+        },
+        {
+          "command": "dock.file.unpin",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.addToWorkspace",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.copyRelativePath",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.open",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.openToSide",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.refresh",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.rename",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.reveal",
+          "when": "false"
+        },
+        {
+          "command": "dock.files.trash",
+          "when": "false"
+        },
+        {
+          "command": "dock.fixGitignore",
+          "when": "false"
+        },
+        {
+          "command": "dock.notifications.new",
+          "when": "false"
+        },
+        {
+          "command": "dock.open",
+          "when": "false"
+        },
+        {
+          "command": "dock.openNewWindow",
+          "when": "false"
+        },
+        {
+          "command": "dock.pin",
+          "when": "false"
+        },
+        {
+          "command": "dock.relink",
+          "when": "false"
+        },
+        {
+          "command": "dock.remove",
+          "when": "false"
+        },
+        {
+          "command": "dock.rename",
+          "when": "false"
+        },
+        {
+          "command": "dock.reveal",
+          "when": "false"
+        },
+        {
+          "command": "dock.set.delete",
+          "when": "false"
+        },
+        {
+          "command": "dock.set.edit",
+          "when": "false"
+        },
+        {
+          "command": "dock.set.open",
+          "when": "false"
+        },
+        {
+          "command": "dock.set.openHere",
+          "when": "false"
+        },
+        {
+          "command": "dock.set.rename",
+          "when": "false"
+        },
+        {
+          "command": "dock.setGroup",
+          "when": "false"
+        },
+        {
+          "command": "dock.unpin",
+          "when": "false"
+        },
+        {
+          "command": "dock.workspace.addFolder",
+          "when": "false"
+        },
+        {
+          "command": "dock.workspace.makePrimary",
+          "when": "false"
+        },
+        {
+          "command": "dock.workspace.moveDown",
+          "when": "false"
+        },
+        {
+          "command": "dock.workspace.moveUp",
+          "when": "false"
+        },
+        {
+          "command": "dock.workspace.remove",
+          "when": "false"
+        },
+        {
+          "command": "dock.workspace.reveal",
+          "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "dock.addToDock",
+          "when": "explorerViewletVisible",
+          "group": "2_workspace@90"
+        },
+        {
+          "command": "dock.terminalHere",
+          "when": "explorerResourceIsFolder",
+          "group": "2_workspace@91"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "dock.addToDock",
+          "when": "resourceScheme == file",
+          "group": "2_files@90"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "dock.add",
+          "when": "view == dock.projects",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dock.notifications",
+          "when": "view == dock.projects && !dock.hasNotifications",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dock.notifications.new",
+          "when": "view == dock.projects && dock.hasNotifications",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dock.files.newFile",
+          "when": "view == dock.projects",
+          "group": "navigation@4"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "when": "view == dock.projects",
+          "group": "navigation@5"
+        },
+        {
+          "command": "dock.quickSwitch",
+          "when": "view == dock.projects",
+          "group": "navigation@6"
+        },
+        {
+          "command": "dock.findProjects",
+          "when": "view == dock.projects",
+          "group": "1_add@1"
+        },
+        {
+          "command": "dock.cloneRepo",
+          "when": "view == dock.projects",
+          "group": "1_add@2"
+        },
+        {
+          "command": "dock.importProjectManager",
+          "when": "view == dock.projects",
+          "group": "1_add@3"
+        },
+        {
+          "command": "dock.newProject",
+          "when": "view == dock.projects",
+          "group": "1_add@4"
+        },
+        {
+          "command": "dock.addWatchedFolder",
+          "when": "view == dock.projects",
+          "group": "1_add@5"
+        },
+        {
+          "command": "dock.freeUpSpace",
+          "when": "view == dock.projects",
+          "group": "2_tools@1"
+        },
+        {
+          "command": "dock.createSet",
+          "when": "view == dock.projects",
+          "group": "2_tools@2"
+        },
+        {
+          "command": "dock.refresh",
+          "when": "view == dock.projects",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dock.exportProjects",
+          "when": "view == dock.projects",
+          "group": "3_more@2"
+        },
+        {
+          "command": "dock.importProjects",
+          "when": "view == dock.projects",
+          "group": "3_more@3"
+        },
+        {
+          "command": "dock.resetDismissed",
+          "when": "view == dock.projects",
+          "group": "4_help@1"
+        },
+        {
+          "command": "dock.tour",
+          "when": "view == dock.projects",
+          "group": "4_help@2"
+        },
+        {
+          "command": "dock.showLog",
+          "when": "view == dock.projects",
+          "group": "4_help@3"
+        },
+        {
+          "command": "dock.reportProblem",
+          "when": "view == dock.projects",
+          "group": "4_help@4"
+        },
+        {
+          "command": "dock.workspace.addFolder",
+          "when": "view == dock.workspace",
+          "group": "navigation"
+        },
+        {
+          "command": "dock.locations",
+          "when": "view == dock.projects",
+          "group": "2_tools@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "dock.files.newFile",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "dock.pin",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.missing)?$/ && !(viewItem =~ /missing$/)",
+          "group": "inline@3"
+        },
+        {
+          "command": "dock.unpin",
+          "when": "view == dock.projects && viewItem =~ /^dockProject\\.pinned/",
+          "group": "inline@3"
+        },
+        {
+          "command": "dock.relink",
+          "when": "view == dock.projects && viewItem =~ /missing$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.open",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "dock.openNewWindow",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "1_open@2"
+        },
+        {
+          "command": "dock.addToWorkspace",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "1_open@3"
+        },
+        {
+          "command": "dock.terminalHere",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "2_work@1"
+        },
+        {
+          "command": "dock.startProject",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "2_work@2"
+        },
+        {
+          "command": "dock.stopProject",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "2_work@3"
+        },
+        {
+          "command": "dock.runCommand",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "2_work@4"
+        },
+        {
+          "command": "dock.manageCommands",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "2_work@5"
+        },
+        {
+          "command": "dock.openOnWeb",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "3_info@1"
+        },
+        {
+          "command": "dock.setNote",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "3_info@2"
+        },
+        {
+          "command": "dock.pin",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.missing)?$/",
+          "group": "4_organize@1"
+        },
+        {
+          "command": "dock.unpin",
+          "when": "view == dock.projects && viewItem =~ /^dockProject\\.pinned/",
+          "group": "4_organize@1"
+        },
+        {
+          "command": "dock.setGroup",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "4_organize@2"
+        },
+        {
+          "command": "dock.rename",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "4_organize@3"
+        },
+        {
+          "command": "dock.createSet",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "4_organize@4"
+        },
+        {
+          "command": "dock.checkSecrets",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "5_check@1"
+        },
+        {
+          "command": "dock.speedUp",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "5_check@2"
+        },
+        {
+          "command": "dock.setEnvironment",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "5_check@3"
+        },
+        {
+          "command": "dock.files.newFile",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "6_files@1"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "6_files@2"
+        },
+        {
+          "command": "dock.copyPath",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "7_manage@1"
+        },
+        {
+          "command": "dock.reveal",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "group": "7_manage@2"
+        },
+        {
+          "command": "dock.relink",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "7_manage@3"
+        },
+        {
+          "command": "dock.remove",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "7_manage@4"
+        },
+        {
+          "command": "dock.file.open",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem(\\.pinned)?$/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "dock.file.openToSide",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem(\\.pinned)?$/",
+          "group": "1_open@2"
+        },
+        {
+          "command": "dock.file.reveal",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem/",
+          "group": "2_more@1"
+        },
+        {
+          "command": "dock.file.copyPath",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem/",
+          "group": "2_more@2"
+        },
+        {
+          "command": "dock.file.remove",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem/",
+          "group": "3_remove@1"
+        },
+        {
+          "command": "dock.set.open",
+          "when": "viewItem == dockSet",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.set.open",
+          "when": "viewItem == dockSet",
+          "group": "1_open@1"
+        },
+        {
+          "command": "dock.set.openHere",
+          "when": "viewItem == dockSet",
+          "group": "1_open@2"
+        },
+        {
+          "command": "dock.set.edit",
+          "when": "viewItem == dockSet",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "dock.set.rename",
+          "when": "viewItem == dockSet",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "dock.set.delete",
+          "when": "viewItem == dockSet",
+          "group": "3_danger@1"
+        },
+        {
+          "command": "dock.files.newFile",
+          "when": "viewItem == dockFolder",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "when": "viewItem == dockFolder",
+          "group": "inline@2"
+        },
+        {
+          "command": "dock.files.openToSide",
+          "when": "viewItem == dockFile",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dock.terminalHere",
+          "when": "viewItem == dockFile || viewItem == dockFolder",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dock.files.addToWorkspace",
+          "when": "viewItem == dockFolder",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dock.addToDock",
+          "when": "viewItem == dockFolder",
+          "group": "navigation@4"
+        },
+        {
+          "command": "dock.files.newFile",
+          "when": "viewItem == dockFolder",
+          "group": "1_modify@1"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "when": "viewItem == dockFolder",
+          "group": "1_modify@2"
+        },
+        {
+          "command": "dock.files.rename",
+          "when": "viewItem == dockFile || viewItem == dockFolder",
+          "group": "1_modify@3"
+        },
+        {
+          "command": "dock.files.copyPath",
+          "when": "viewItem == dockFile || viewItem == dockFolder",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "dock.files.copyRelativePath",
+          "when": "viewItem == dockFile || viewItem == dockFolder",
+          "group": "2_copy@2"
+        },
+        {
+          "command": "dock.files.reveal",
+          "when": "viewItem == dockFile || viewItem == dockFolder",
+          "group": "2_copy@3"
+        },
+        {
+          "command": "dock.files.trash",
+          "when": "viewItem == dockFile || viewItem == dockFolder",
+          "group": "3_danger@1"
+        },
+        {
+          "command": "dock.terminalHere",
+          "when": "viewItem == dockWsFolder || viewItem == dockWsPrimary",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.workspace.moveUp",
+          "when": "viewItem == dockWsFolder",
+          "group": "inline@2"
+        },
+        {
+          "command": "dock.workspace.moveDown",
+          "when": "viewItem == dockWsFolder || viewItem == dockWsPrimary",
+          "group": "inline@3"
+        },
+        {
+          "command": "dock.workspace.makePrimary",
+          "when": "viewItem == dockWsFolder",
+          "group": "1_order@1"
+        },
+        {
+          "command": "dock.terminalHere",
+          "when": "viewItem == dockWsFolder || viewItem == dockWsPrimary",
+          "group": "2_open@1"
+        },
+        {
+          "command": "dock.workspace.reveal",
+          "when": "viewItem == dockWsFolder || viewItem == dockWsPrimary",
+          "group": "2_open@2"
+        },
+        {
+          "command": "dock.addToDock",
+          "when": "viewItem == dockWsFolder || viewItem == dockWsPrimary",
+          "group": "2_open@3"
+        },
+        {
+          "command": "dock.workspace.remove",
+          "when": "viewItem == dockWsFolder || viewItem == dockWsPrimary",
+          "group": "3_remove@1"
+        },
+        {
+          "command": "dock.files.newFile",
+          "when": "view == dock.projects && viewItem == dockEmptySpace",
+          "group": "1_new@1"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "when": "view == dock.projects && viewItem == dockEmptySpace",
+          "group": "1_new@2"
+        },
+        {
+          "command": "dock.file.pin",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem(\\.missing)?$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.file.unpin",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem\\.pinned/",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.file.pin",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem(\\.missing)?$/",
+          "group": "4_organize@1"
+        },
+        {
+          "command": "dock.file.unpin",
+          "when": "view == dock.projects && viewItem =~ /^dockFileItem\\.pinned/",
+          "group": "4_organize@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "dock.quickSwitch",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+alt+o"
+      },
+      {
+        "command": "dock.openNewWindow",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "focusedView == dock.projects"
+      },
+      {
+        "command": "dock.open",
+        "key": "shift+enter",
+        "when": "focusedView == dock.projects"
+      },
+      {
+        "command": "dock.files.rename",
+        "key": "f2",
+        "when": "focusedView == dock.projects"
+      },
+      {
+        "command": "dock.files.trash",
+        "key": "delete",
+        "mac": "cmd+backspace",
+        "when": "focusedView == dock.projects"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "dock.start",
+        "title": "Get started with Dock",
+        "description": "Keep your projects in one place. This takes about one minute.",
+        "steps": [
+          {
+            "id": "add",
+            "title": "Add your projects and files",
+            "description": "Add a folder or a single file, or let Dock look for your projects.\n[Add to Dock](command:dock.add)\n[Find My Projects](command:dock.findProjects)",
+            "media": {
+              "markdown": "media/walkthrough/add.md"
+            },
+            "completionEvents": [
+              "onCommand:dock.add",
+              "onCommand:dock.addFolder",
+              "onCommand:dock.findProjects",
+              "onCommand:dock.addCurrent",
+              "onCommand:dock.importProjectManager"
+            ]
+          },
+          {
+            "id": "browse",
+            "title": "Browse files right inside Dock",
+            "description": "Click a project to open it up and see its files. Click a file to open it. Nothing changes on your screen until you choose.",
+            "media": {
+              "markdown": "media/walkthrough/browse.md"
+            },
+            "completionEvents": [
+              "onView:dock.projects"
+            ]
+          },
+          {
+            "id": "switch",
+            "title": "Switch with one keystroke",
+            "description": "Press Ctrl+Alt+O (Cmd+Alt+O on Mac). Type a few letters and press Enter.\n[Try the Switcher](command:dock.quickSwitch)",
+            "media": {
+              "markdown": "media/walkthrough/switch.md"
+            },
+            "completionEvents": [
+              "onCommand:dock.quickSwitch"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Create files and folders",
+            "description": "Make a new file or folder in a project, or in your Dock workspace folder.\n[Create New File](command:dock.files.newFile)\n[Create New Folder](command:dock.files.newFolder)",
+            "media": {
+              "markdown": "media/walkthrough/files.md"
+            },
+            "completionEvents": [
+              "onCommand:dock.files.newFile",
+              "onCommand:dock.files.newFolder"
+            ]
+          },
+          {
+            "id": "stay",
+            "title": "Let the bell watch for you",
+            "description": "The bell tells you in plain words about keys in your code, unprotected .env files and work you forgot to save.\n[Open the Bell](command:dock.notifications)",
+            "media": {
+              "markdown": "media/walkthrough/stay.md"
+            },
+            "completionEvents": [
+              "onCommand:dock.notifications",
+              "onCommand:dock.notifications.new",
+              "onCommand:dock.setNote",
+              "onCommand:dock.startProject"
+            ]
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Dock",
+      "properties": {
+        "dock.clickBehavior": {
+          "type": "string",
+          "enum": [
+            "expand",
+            "openThisWindow",
+            "openNewWindow"
+          ],
+          "default": "expand",
+          "enumDescriptions": [
+            "Show the files of the project. Nothing opens.",
+            "Open the project in this window. It replaces the folder you have open.",
+            "Open the project in a new window."
+          ],
+          "description": "What happens when you click a project in Dock."
+        },
+        "dock.reuseEmptyWindow": {
+          "type": "boolean",
+          "default": true,
+          "description": "When this window has no folder open, “Open in New Window” uses this window instead of making an empty one."
+        },
+        "dock.sortBy": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "recent",
+            "name"
+          ],
+          "default": "manual",
+          "description": "How projects are ordered. You can drag projects to re-order them when this is “manual”."
+        },
+        "dock.watchedRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "description": "Folders that contain your projects, for example ~/Projects. Dock adds the projects it finds inside them."
+        },
+        "dock.autoDiscover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Look for new projects in the watched folders when VS Code starts."
+        },
+        "dock.scanDepth": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "How many folder levels to look into when Dock searches for projects."
+        },
+        "dock.attention.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let the bell check your projects for unsaved git work, unprotected .env files and more. This uses git on your computer only."
+        },
+        "dock.safety.autoCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Look for keys written in code in the project you open. It runs once, quietly, a few seconds after VS Code starts."
+        },
+        "dock.safety.showInProblemsPanel": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also show the keys and large files that Dock finds in the Problems panel, and underline them in the file."
+        },
+        "dock.safety.largeFileMB": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "description": "The secret check warns about files this big (in MB) that git would save."
+        },
+        "dock.cleanup.daysUnused": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "description": "In Free Up Space, projects you have not opened for this many days are ticked for you."
+        },
+        "dock.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the current project in the status bar."
+        },
+        "dock.terminal.activateEnvironment": {
+          "type": "boolean",
+          "default": true,
+          "description": "Turn on the project's Python environment (venv, conda, pixi or poetry) in terminals that Dock opens."
+        },
+        "dock.files.hide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".git",
+            "node_modules",
+            "__pycache__",
+            ".DS_Store",
+            ".ipynb_checkpoints"
+          ],
+          "description": "Files and folders to hide inside projects in the Dock list."
+        },
+        "dock.files.confirmMove": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask before moving files by drag and drop."
+        },
+        "dock.storage.defaultLocation": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Where **Create New File** and **Create New Folder** put new items. Leave empty to use `Documents/Dock`. Dock asks you to confirm it the first time. Change it any time with **Dock: Manage Workspace Locations**.",
+          "description": null
+        },
+        "dock.storage.additionalLocations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "description": "Other folders offered when you create a new file or folder."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p ./ --noEmit",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "tsc -p ./ && node scripts/run-tests.mjs",
+    "package": "npm run typecheck && npm run build && vsce package --no-dependencies",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "test:integration": "tsc -p ./ && node out/test/integration/runTest.js",
+    "test:webview": "node scripts/test-webview.mjs"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.11.30",
+    "@types/vscode": "^1.88.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "typescript": "^5.4.3"
+  },
+  "galleryBanner": {
+    "color": "#161a38",
+    "theme": "dark"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Running commands and terminals is limited in untrusted workspaces."
+    }
+  },
+  "markdown": "github"
+}
