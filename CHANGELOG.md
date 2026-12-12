@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Removed an unnecessary question from the README.
+
 ## 0.2.0
 
 - The getting started tour now opens once for new and existing users.

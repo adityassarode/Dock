@@ -166,8 +166,6 @@ Dock changes your files only when you ask: creating, moving or renaming a file, 
 
 **Can I right-click the empty space under the list?** VS Code does not give extensions a menu for the blank area under a list. Use the **Create New File** and **Create New Folder** buttons at the top of Dock instead, or right-click a project or folder. Right-clicking the thin blank row at the very top works too.
 
-**Can the "Dock" title above the list be bigger?** No. VS Code draws that title, and extensions are not allowed to change its size. Dock shows your project count next to it instead.
-
 ## Help
 
 Found a bug or have an idea? Please [open an issue](https://github.com/adityassarode/Dock/issues). You can also choose **Dock: Report a Problem** in the Command Palette. It copies the details for you.

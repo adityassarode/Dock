@@ -2,7 +2,7 @@
   "name": "dock",
   "displayName": "Dock – Project Manager & Switcher",
   "description": "Organize, switch and manage all your projects from one sidebar. Includes Git health checks, secret detection, project sets and quick terminals for any language.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "adityassarode",
   "author": {
     "name": "Aditya Sarode"
