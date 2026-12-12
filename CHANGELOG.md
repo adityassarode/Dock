@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Cleaned up the changelog.
+
 ## 0.2.1
 
 - Removed an unnecessary question from the README.
@@ -10,7 +14,6 @@
 - Clearer, more professional descriptions.
 - New screenshots and a demo GIF.
 
-## 0.1.4
 
 **Find My Projects finds your projects**
 - It used to look in a short, fixed list of folders and say "All the projects Dock found are already added", even when other projects existed elsewhere. It now also looks next to the projects you already have, in your Dock folders, in `Documents` and in your home folder, and finds projects inside other projects.
