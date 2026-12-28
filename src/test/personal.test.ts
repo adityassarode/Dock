@@ -207,3 +207,71 @@ test("paste rechecks names after review and copy rejects stale selections", asyn
   await keys.copy();
   assert.deepEqual(clipboard, ["ONE=from-another-window\nTWO=value=="]);
 });
+
+test("paste accepts flexible spacing around assignments and keeps quoted content and padding", async () => {
+  const { keys, records, clipboard } = setup();
+  fake.env.clipboard.readText = async () => [
+    "GOOGLE_API_KEY =your_key", "OPENAI_API_KEY = your_key", "GROQ_API_KEY= your_key",
+    "  export\tTOKEN \t=\t a=b== \t", 'Q =  "  part #1 = value  "  ', "RAW = part one #two",
+    "TOKEN=a=b==", "  OPENAI_API_KEY=your_key  ",
+  ].join("\r\n");
+  fake.window.showQuickPick = async (rows: Choice[]) => rows;
+  await keys.paste();
+  await keys.copyAll();
+  const expected = [
+    "GOOGLE_API_KEY=your_key", "OPENAI_API_KEY=your_key", "GROQ_API_KEY=your_key",
+    "TOKEN=a=b==", 'Q="  part #1 = value  "', "RAW=part one #two",
+  ];
+  assert.deepEqual(clipboard, [expected.join("\n")]);
+  const stored = JSON.parse(records.get("dock.apiKeys")!) as { name: string; value: string }[];
+  assert.deepEqual(stored.map(e => e.name + "=" + e.value), expected);
+});
+
+test("requirements normalize pins, extras and ranges without rewriting marker, URL or comment text", async () => {
+  const { requirements, clipboard } = setup();
+  const url = "demo @ https://example.org/demo.whl?x=a==b#sha256=abc";
+  const marker = '; python_version >= "3.11" and os_name == "posix"';
+  fake.env.clipboard.readText = async () => [
+    "langgraph", "fastapi ==0.115.0", "fastapi== 0.115.0", "fastapi == 0.115.0",
+    "uvicorn[standard]", " uvicorn [ standard ] ", "demo [ web, test ] >= 1.0 , < 2 , != 1.5 " + marker,
+    "other ~= 2.1  # keep == spaces", url, "lib ( >= 2 , <= 3 )", "exact === dev",
+  ].join("\n");
+  fake.window.showQuickPick = async (rows: Choice[]) => rows;
+  await requirements.paste();
+  const expected = [
+    "langgraph", "fastapi==0.115.0", "uvicorn[standard]", "demo[web,test]>=1.0,<2,!=1.5 " + marker,
+    "other~=2.1  # keep == spaces", url, "lib(>=2,<=3)", "exact===dev",
+  ];
+  assert.deepEqual(await requirements.getChildren(), expected);
+  await requirements.copyAll();
+  assert.deepEqual(clipboard, [expected.join("\n")]);
+});
+
+test("single entry forms apply the same whitespace and duplicate rules when adding and editing", async () => {
+  const { keys, requirements, inputs, clipboard, prompts } = setup();
+  inputs.push("  TOKEN\t", "  demo==  ", "TOKEN", "  ' a b '  ", "  fastapi\t==  0.115.0 ", "other >= 1");
+  await keys.edit();
+  await keys.copyAll();
+  await keys.edit("TOKEN");
+  await keys.copyAll();
+  await requirements.edit();
+  await requirements.edit();
+  assert.ok(prompts.at(-1)?.validateInput?.("fastapi ==0.115.0"));
+  inputs.push("other >= 2, < 3");
+  await requirements.edit("other>=1");
+  await requirements.copyAll();
+  assert.deepEqual(clipboard, ["TOKEN=demo==", "TOKEN=' a b '", "fastapi==0.115.0\nother>=2,<3"]);
+});
+
+test("copy cleans up previously saved entries without rewriting secrets or settings", async () => {
+  const { keys, requirements, records, ctx, clipboard } = setup();
+  const original = JSON.stringify([{ name: "TOKEN", value: "  demo== " }]);
+  records.set("dock.apiKeys", original);
+  const saved = ["fastapi == 0.115.0", "fastapi==0.115.0", "uvicorn[standard]"];
+  await ctx.globalState.update("dock.requirements", saved);
+  await keys.copyAll();
+  await requirements.copyAll();
+  assert.deepEqual(clipboard, ["TOKEN=demo==", "fastapi==0.115.0\nuvicorn[standard]"]);
+  assert.equal(records.get("dock.apiKeys"), original);
+  assert.deepEqual(ctx.globalState.get("dock.requirements"), saved);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Dock accepts spaces and tabs around `=` in pasted API keys and trims outer whitespace when you add, edit or copy a value. Quoted spaces and extra `=` characters stay intact. Previously saved keys also copy cleanly.
+- Requirements such as `fastapi == 0.115.0` and `fastapi==0.115.0` now appear once and copy as `fastapi==0.115.0`. Spacing in environment markers, comments and direct URLs is preserved.
+
 ## 0.3.2
 
 - Paste multiple API keys or requirements from the clipboard. Review the checked entries before saving. Dock hides key values, skips existing entries and reports invalid line numbers without showing their contents.

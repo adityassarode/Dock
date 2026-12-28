@@ -74,9 +74,11 @@ Use the set’s context menu to open it in this window or a new one, change its 
 
 <img src="../images/paste-api-keys.png" width="600" alt="Reviewing six API key names before saving, with all values hidden." />
 
-Variable names start with a letter or underscore and contain only letters, numbers and underscores. An optional `export` prefix is accepted. Everything after the first `=` is literal, including spaces, quotes, `#` and further equals signs. Use one line per key. Check the quoting rules of your dotenv parser before pasting into a project.
+Variable names start with a letter or underscore and contain only letters, numbers and underscores. An optional `export` prefix is accepted. Dock accepts `NAME=value`, `NAME =value`, `NAME= value` and `NAME = value`. It trims outer whitespace and splits at the first `=`. Quotes, spaces inside the value, `#` and additional equals signs stay intact. To keep leading or trailing spaces, enclose the value in quotes. Use one line per key. Check the quoting rules of your dotenv parser before pasting into a project.
 
 <img src="../images/paste-requirements.png" width="600" alt="Six checked requirements with version pins and extras in the Add Requirements picker." />
+
+Dock removes spaces around extras and version operators, so `fastapi == 0.115.0` becomes `fastapi==0.115.0` and `uvicorn [ standard ]` becomes `uvicorn[standard]`. Entries that differ only by this spacing appear once. Environment markers and direct URLs retain their formatting.
 
 ### Copy one, several or all
 

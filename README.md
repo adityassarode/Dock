@@ -87,13 +87,13 @@ Dock copies in sidebar order. Here, only the first, fifth and sixth keys will be
 
 ### My API Keys
 
-Enter a variable name such as `GOOGLE_API_KEY` and its value, or paste several `NAME=value` lines. Dock stores both in VS Code SecretStorage and masks the value in the sidebar. Copying the selection puts one `NAME=value` line per key on your clipboard, ready to paste into a local `.env` file.
+Enter a variable name such as `GOOGLE_API_KEY` and its value, or paste several `NAME=value` lines. Spaces around `=` are optional. Dock stores both in VS Code SecretStorage and masks the value in the sidebar. Copying the selection puts one `NAME=value` line per key on your clipboard, ready to paste into a local `.env` file.
 
 <img src="images/my-api-keys.png" width="360" alt="My API Keys with GOOGLE_API_KEY and OPENAI_API_KEY selected together. All three values are masked." />
 
 ### My Requirements
 
-Save a package name or paste a block from `requirements.txt`. Copy the selected lines into `requirements.txt` with the version pins intact.
+Save a package name or paste a block from `requirements.txt`. Dock treats `fastapi == 0.115.0` and `fastapi==0.115.0` as the same entry and copies the compact form.
 
 <img src="images/my-requirements.png" width="360" alt="My Requirements with fastapi==0.115.0 and langgraph selected for copying." />
 

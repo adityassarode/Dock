@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { keyName, oneLine, parsePersonalLines, PersonalEntry as Entry } from "./core/personal";
+import { keyName, normalizeRequirement, oneLine, parsePersonalLines, PersonalEntry as Entry } from "./core/personal";
 
 type ListId = "dock.apiKeys" | "dock.requirements";
 
@@ -29,7 +29,11 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
   }
 
   private async read(): Promise<Entry[]> {
-    if (!this.keys) return (this.ctx.globalState.get<string[]>(this.id) ?? []).map(name => ({ name }));
+    if (!this.keys) {
+      // Older versions allowed several spellings of the same requirement.
+      const saved = this.ctx.globalState.get<string[]>(this.id) ?? [];
+      return [...new Set(saved.map(normalizeRequirement))].map(name => ({ name }));
+    }
     const saved = await this.ctx.secrets.get(this.id);
     if (saved === undefined) return [];
     // Never propagate a JSON parser error containing part of a secret to the log.
@@ -89,20 +93,22 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
   async edit(old?: string): Promise<void> {
     const entries = await this.read();
     const action = old === undefined ? "Add" : "Edit";
-    const name = (await vscode.window.showInputBox({
+    const normalize = (s: string) => this.keys ? s.trim() : normalizeRequirement(s);
+    const input = await vscode.window.showInputBox({
       title: action + (this.keys ? " API Key" : " Requirement"),
       prompt: this.keys ? "Environment variable name" : "Enter one package with an optional version constraint",
       placeHolder: this.keys ? "GOOGLE_API_KEY" : "fastapi==0.115.0",
       value: old,
       validateInput: raw => {
-        const text = raw.trim();
         if (!oneLine(raw)) return "Enter one non-empty line.";
+        const text = normalize(raw);
         if (this.keys && !keyName.test(text)) return "Use letters, numbers and underscores. Start with a letter or underscore.";
         if (old !== text && entries.some(e => e.name === text)) return "That entry is already saved.";
         return undefined;
       },
-    }))?.trim();
-    if (!name) return;
+    });
+    if (!input) return;
+    const name = normalize(input);
     if (!this.keys) return this.update(old, { name });
     const value = await vscode.window.showInputBox({
       title: action + " API Key",
@@ -111,7 +117,7 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
       validateInput: s => (old && !s) || oneLine(s) ? undefined : "Enter a non-empty, single-line value.",
     });
     if (value === undefined) return;
-    const secret = value || (await this.read()).find(e => e.name === old)?.value;
+    const secret = value.trim() || (await this.read()).find(e => e.name === old)?.value;
     if (secret) await this.update(old, { name, value: secret });
   }
 
@@ -198,7 +204,8 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
       vscode.window.setStatusBarMessage(this.keys ? "No API keys to copy." : "No requirements to copy.", 2500);
       return;
     }
-    await vscode.env.clipboard.writeText(rows.map(e => this.keys ? e.name + "=" + e.value : e.name).join("\n"));
+    // Trim on copy too, so keys pasted in earlier versions work without re-entry.
+    await vscode.env.clipboard.writeText(rows.map(e => this.keys ? e.name + "=" + e.value!.trim() : e.name).join("\n"));
     vscode.window.setStatusBarMessage("Copied " + this.count(rows.length), 2500);
   }
 }
