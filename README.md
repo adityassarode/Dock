@@ -14,11 +14,25 @@ Open an API route beside your frontend code, launch both projects as a set, or c
 
 ![Dock in VS Code showing how to add projects, check notifications, and find repositories.](images/demo.gif)
 
+[Add projects](#add-your-first-project) · [Git checks](#review-git-notifications) · [Workspaces](#open-related-projects-together) · [Keys and packages](#reuse-api-keys-and-requirements) · [Terminals](#run-project-commands) · [Disk space](#free-up-disk-space)
+
+## Browse files across repositories
+
+Expand a project and select a file. Here, `routes.py` from Atlas API opens beside `search.ts` from Orbit Web. Both tabs stay in the same window.
+
+![Atlas API expanded in Projects, with its Python route open beside the frontend tab.](images/browse.png)
+
 ## Add your first project
 
 Select **Dock** in the Activity Bar, then **Add Folder**. Use **+** beside **Projects** to add another folder, save an individual file, or clone a Git repository. You can also right-click a file or folder in Explorer and choose **Add to Dock**.
 
 ![The Add your projects and files page in Dock’s VS Code walkthrough, with Add to Dock and Find My Projects actions.](images/add-projects.png)
+
+### Start a new project
+
+Choose **+ → New Project…**, enter a name, and choose a parent folder. Start empty or pick a Node.js or Python starter. Dock lists the files it will create before you choose.
+
+<img src="images/templates.png" width="650" alt="New Project offers an empty folder, a Node.js starter, or a Python starter with requirements.txt and .env.example." />
 
 ## Find repositories on your computer
 
@@ -26,13 +40,37 @@ Choose **+ → Find My Projects…** to review discovered projects. Each result 
 
 ![Find Projects shows two Python projects selected for import, one unchecked Node.js project, and expandable scan details.](images/find-projects.png)
 
+## Review Git notifications
+
+Open the **bell** beside Projects to see what needs attention across repositories. The list groups findings by priority. Select a finding to go to its source. Where available, use the wrench to apply a suggested fix, the information icon for details, or the × to dismiss it.
+
+<img src="images/notifications.png" width="680" alt="Dock notifications show a sample key in code, an unignored .env file with three actions, an unignored dependency folder, and uncommitted changes." />
+
+Right-click a local project and choose **Check for Secrets** to scan for likely credentials and large files. An ignore rule cannot remove a tracked secret from Git history. Rotate any exposed credential with its provider.
+
+### Open the repository on the web
+
+Choose **Open on Web…** on a project with a Git remote. For a GitHub repository, you can jump directly to pull requests, issues, or Actions.
+
+<img src="images/open-web.png" width="650" alt="Open on Web lists the repository, pull requests, issues, and builds for an example GitHub remote." />
+
+## Find a project by its note
+
+Right-click a project and choose **Set Note…**. Write a next step such as *Check pagination on the search endpoint*. Press **Ctrl+Alt+O** (**⌘⌥O** on macOS) and type `pagination`. Press **Enter** to switch, or use the buttons to open a new window, start a terminal, or add the project to the current workspace.
+
+<img src="images/switcher.png" width="650" alt="Searching for pagination in Switch Project matches the saved note on Atlas API." />
+
 ## Open related projects together
 
-Expand a folder in **Projects** to browse its files. Select a file to open it in the current editor. **Open Folders** shows the folders in the current VS Code window when it contains more than one. The star marks the first folder in the workspace.
+**Open Folders** shows the folders in the current VS Code window when it contains more than one. The star marks the first folder in the workspace.
 
 <img src="images/open-folders.png" width="360" alt="Open Folders with Orbit Web marked Primary, followed by Team docs and Atlas API." />
 
 To reopen the same combination later, run **Dock: Create Set…** from the Command Palette. Select your projects and name the set. Run **Dock: Open Set…** to bring them back in one window.
+
+<img src="images/groups-and-sets.png" width="390" alt="The Research group contains three projects. The expanded Local stack set contains Orbit Web and Atlas API." />
+
+**Groups** organize the list. **Sets** open projects together. Right-click a project to **Move to Group…** or **Pin to Top**. You can pin individual files too.
 
 ## Reuse API keys and requirements
 
@@ -55,14 +93,49 @@ Save a package name or a version constraint. Copy the selected lines into `requi
 
 You control where to paste. Neither list writes project files or installs packages. Clipboard history can retain copied secrets. Deleting a key from Dock leaves it active with its provider.
 
-## Common tasks
+## Run project commands
 
-| To do this | In Dock |
-| --- | --- |
-| Pick up where you left off | Choose **Set Note…** on a project. Search for a word from the note in **Switch Project…**. |
-| Keep a file or repository handy | Right-click it and choose **Pin to Top**. |
-| Start a dev server | Save the command under **Edit Commands…** and mark it **Run on Start Project**. Use **Stop Project** to close its terminal. |
-| Review Git changes | Open the bell to check uncommitted work, unpushed commits, and sensitive files Git could include. |
+Right-click a project and choose **Edit Commands…**. Mark the development server **Run on Start Project** and leave tests and linting available on demand. Each startup command gets its own terminal.
+
+<img src="images/commands.png" width="650" alt="Atlas API commands with the development server marked for startup and separate test and lint commands." />
+
+Choose **Start Project** to launch the selected commands, **Run Command…** to run just one, or **Stop Project** to close the terminals Dock started.
+
+### Choose a Python environment
+
+Use **Set Python Environment…** to choose what Dock activates when it opens a terminal for that project.
+
+<img src="images/python-environment.png" width="650" alt="The Python environment picker offers automatic detection, a virtual environment folder, Conda, Pixi, Poetry, and no environment." />
+
+## Create files and folders
+
+Right-click a project or a nested folder and choose **Create New File** or **Create New Folder**. Type `docs/search.md` to create the file and any missing folders in one step. Check the destination under the input before pressing **Enter**.
+
+<img src="images/new-file.png" width="650" alt="The New File prompt confirms that docs/search.md will be created inside Atlas API." />
+
+The buttons in the **Projects** header use your default Dock location, initially `Documents/Dock`. Change it with **Manage Workspace Locations…**.
+
+<img src="images/locations.png" width="650" alt="Dock workspace locations showing the recommended default and actions to add or change locations." />
+
+## Free up disk space
+
+Run **Free Up Space…** to compare folders you can rebuild across projects. Filter by `node_modules` to narrow the list. Older projects can be preselected, so review every checkmark before continuing. **Delete Forever** is permanent.
+
+<img src="images/cleanup.png" width="650" alt="Two node_modules folders listed by size, with only Playground selected for cleanup." />
+
+### Reduce file watching and search
+
+To keep large folders on disk and exclude them from search and file watching, right-click a workspace project and choose **Speed Up VS Code…**. Dock saves your selection in the project’s `.vscode/settings.json`.
+
+<img src="images/exclusions.png" width="510" alt="The models and datasets directories are selected for exclusion. The virtual environment remains searchable." />
+
+## More project actions
+
+Open **…** beside **Projects** to watch a folder for new projects, import a Project Manager library, export your saved projects, restore hidden notifications, or open the Dock log.
+
+<img src="images/actions-menu.png" width="650" alt="The Projects toolbar and More Actions menu with discovery, workspace, import, export, and support commands." />
+
+For controls specific to a selection, right-click a [project](images/project-actions.png), [file](images/file-actions.png), [set](images/set-actions.png), or [open folder](images/workspace-actions.png).
 
 ## Installation and privacy
 

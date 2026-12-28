@@ -18,6 +18,10 @@ Open the Command Palette with **Ctrl+Shift+P** on Windows or Linux, or **⇧⌘P
 
 ![Add to Dock offers a folder, an individual file, project discovery, cloning from Git, or a new project.](../images/add-menu.png)
 
+For an existing remote, choose **Add from Git URL…**. Paste the repository URL and select a destination for the clone.
+
+<img src="../images/clone.png" width="640" alt="The clone prompt with an example GitHub repository URL." />
+
 Use **Find My Projects** when you want to review additions. Watched roots can add projects automatically at startup. Disable `dock.autoDiscover` to stop those automatic additions.
 
 ## Read the sidebar
@@ -31,19 +35,30 @@ The upper list contains the projects and individual files you’ve saved. A blue
 - **Sets** save combinations of projects to open together. One project can belong to several sets.
 - **Open Folders** appears when the current workspace has multiple folders. The first one is marked **Primary**. Reorder folders or choose **Make Primary Folder** to change which comes first. Some tools use that folder as their default working directory.
 
+Right-click a saved project to choose how to open it, launch a terminal, change its group, or check its Git status. Right-click a folder under **Open Folders** to change which folder is primary or remove it from the current workspace.
+
+<img src="../images/project-actions.png" width="310" alt="Project context menu with window, workspace, terminal, Git, and file commands." />
+<img src="../images/workspace-actions.png" width="215" alt="Workspace folder menu with Make Primary Folder and Remove from Workspace." />
+
 ### Follow the recording
 
 The example starts in `Orbit Web/src/search.ts`. To check the server’s parameter names, expand **Atlas API → src** and open **routes.py**. Both tabs stay available in the same window.
 
 To work on both projects longer, choose **Set Note…** on Atlas API and enter *Check pagination on the search endpoint*. Open the switcher and type `pagination`. Choose **+** beside the match to add Atlas API to the current workspace. **Enter** opens the selected project in this window instead. The other buttons open a new window or a terminal.
 
+<img src="../images/set-note.png" width="640" alt="Set Note for Atlas API with a reminder to check pagination on the search endpoint." />
+
 The switcher searches names and displayed details. A saved note replaces the folder path in the detail line. If a path search misses a project, try its name or a word from the note.
 
-## Open related projects together
+## Manage project sets
 
 Run **Create Set…**, select the projects, and name the set, for example *Local stack*. Run **Open Set…** to open the available local folders in a multi-root workspace. Dock writes a workspace file in its own storage. Missing and remote folders are skipped.
 
+<img src="../images/open-set.png" width="640" alt="The set picker lists Local stack and Search services with their project counts." />
+
 Use the set’s context menu to open it in this window or a new one, change its members, rename it, or delete it. Deleting a set leaves the projects on disk.
+
+<img src="../images/set-actions.png" width="255" alt="Set menu with options to choose members, open in either window, rename, or delete." />
 
 ## Copy personal entries
 
@@ -55,6 +70,10 @@ Use the set’s context menu to open it in this window or a new one, change its 
 
 Use the pencil to edit an entry. When renaming a key, leave the password input empty to retain the existing value. Right-click a row to delete it and confirm in the picker. Deleting a key leaves any pasted copies and the provider credential in place.
 
+<img src="../images/edit-key.png" width="640" alt="Edit API Key prompt with a blank password field to retain the saved value." />
+
+<img src="../images/confirm-key.png" width="640" alt="The themed delete prompt defaults to Cancel and explains that the provider key stays active." />
+
 VS Code SecretStorage holds the API keys. Requirements use ordinary VS Code extension storage, so keep credentials out of package URLs. Clipboard managers may save what you copy. Neither list writes files, runs a package manager, or appears in project exports.
 
 ## Run project commands
@@ -64,11 +83,17 @@ VS Code SecretStorage holds the API keys. Requirements use ordinary VS Code exte
 3. Check each command before enabling it, especially after importing a list. Future starts can run saved commands immediately. Each startup command gets its own terminal.
 4. **Stop Project** closes terminals started for that project. A process that detached from its terminal may keep running.
 
+<img src="../images/run-command.png" width="640" alt="Run Command offers saved commands, a detected pytest command, and a custom command." />
+
 For Python projects, use **Set Python Environment…** to change the environment. Turn off `dock.terminal.activateEnvironment` if your shell already handles activation.
 
 ## Files and disk space
 
 **Create New File** and **Create New Folder** use the folder you right-click. The corresponding buttons in the view header use your Dock location, initially `Documents/Dock`. Run **Manage Workspace Locations…** to change it. Type `docs/notes.md` to create intermediate folders as needed.
+
+Right-click a file inside a project for **Open to the Side**, **Rename…**, and **Copy Relative Path**. Check the target before moving a file to the Trash.
+
+<img src="../images/file-actions.png" width="265" alt="File actions include copying a relative path, revealing the file, and moving it to the Trash." />
 
 | Action | Effect |
 | --- | --- |
