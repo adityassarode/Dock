@@ -16,7 +16,7 @@ Open the Command Palette with **Ctrl+Shift+P** on Windows or Linux, or **⇧⌘P
 
 **Find My Projects** looks near existing projects, in your Dock locations, and in common directories. Use **Scan another folder…** to search elsewhere. Expand **Already in Dock** and **Where Dock looked** to check what it found and which locations it scanned.
 
-![Find Projects lists three new projects with their paths and the files that identify them.](../images/find-projects.png)
+![Add to Dock offers a folder, an individual file, project discovery, cloning from Git, or a new project.](../images/add-menu.png)
 
 Use **Find My Projects** when you want to review additions. Watched roots can add projects automatically at startup. Disable `dock.autoDiscover` to stop those automatic additions.
 
@@ -24,7 +24,7 @@ Use **Find My Projects** when you want to review additions. Watched roots can ad
 
 The upper list contains the projects and individual files you’ve saved. A blue folder marks a project. A green dot means the project is active. An amber dot takes priority when Git reports work or a risk that needs attention. Icons inside a project follow your Explorer file icon theme.
 
-![Atlas API expanded in the dark theme. Orbit Web and Team docs appear alongside it in Open Folders.](../images/library-dark.png)
+<img src="../images/project-tree.png" width="360" alt="Atlas API expanded in Projects with src/routes.py selected." />
 
 - **Pins** keep projects and individual files near the top. A star on the right marks a pinned entry.
 - **Groups** organize the list. Right-click a project and choose **Move to Group…**. Pinned projects stay above their groups.
@@ -44,6 +44,18 @@ The switcher searches names and displayed details. A saved note replaces the fol
 Run **Create Set…**, select the projects, and name the set, for example *Local stack*. Run **Open Set…** to open the available local folders in a multi-root workspace. Dock writes a workspace file in its own storage. Missing and remote folders are skipped.
 
 Use the set’s context menu to open it in this window or a new one, change its members, rename it, or delete it. Deleting a set leaves the projects on disk.
+
+## Copy personal entries
+
+**My API Keys** and **My Requirements** are available across projects. Each list has its own **+** and copy buttons.
+
+1. Add an environment variable name and value, or enter one package line. Variable names must begin with a letter or underscore and contain only letters, digits, or underscores. Values can include `=`. Keep each entry on one line.
+2. Select a row to copy it, or use Ctrl (⌘ on macOS) or Shift to select multiple rows. Click the copy icon in the section header. Dock copies the selected lines in display order. Use **Ctrl+C** or **⌘C** while the list has focus.
+3. Paste into the intended file and review the result. Values are copied literally. Check whether your dotenv parser needs quotes or escaping for special characters.
+
+Use the pencil to edit an entry. When renaming a key, leave the password input empty to retain the existing value. Right-click a row to delete it and confirm in the picker. Deleting a key leaves any pasted copies and the provider credential in place.
+
+VS Code SecretStorage holds the API keys. Requirements use ordinary VS Code extension storage, so keep credentials out of package URLs. Clipboard managers may save what you copy. Neither list writes files, runs a package manager, or appears in project exports.
 
 ## Run project commands
 

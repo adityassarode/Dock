@@ -1,11 +1,11 @@
 # Add your projects and files
 
-Dock keeps your projects in one list, so you never search for a folder again.
+Choose **+** in the Projects header to add something to Dock.
 
-**Easy ways to add them:**
+- **Add Folder** saves a project you already have on disk.
+- **Add File** keeps a single file, such as a release checklist, within reach.
+- **Find My Projects** scans for repositories and lets you choose which ones to save.
+- **Add from Git URL** clones a repository and adds the local folder.
+- **New Project** creates a folder and adds it to Dock.
 
-1. Click the **+** button and choose **Add Folder**, **Add File** or **Find My Projects**.
-2. Right-click any folder or file in the normal Explorer and choose **Add to Dock**.
-3. Paste a link with **Add from Git URL**. Dock clones it and adds it.
-
-Coming from the Project Manager extension? Use **Import from Project Manager** and your list comes with you.
+Already in Explorer? Right-click a file or folder and choose **Add to Dock**.

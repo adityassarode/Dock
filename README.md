@@ -1,73 +1,73 @@
-# Dock for VS Code
+<div align="center">
 
-**Browse another project without closing the one you’re working on.** Dock keeps your repositories, folders, and individual files in one sidebar. Open a file in your current editor, switch to another folder, or bring several projects into one workspace.
+<img src="media/icon.png" width="104" alt="Dock logo" />
 
-[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=adityassarode.dock) · [User guide](docs/guide.md)
+# Dock
 
-![Dock in VS Code, from the welcome tour to adding projects, reviewing notifications, and finding repositories.](images/demo.gif)
+**A project manager for VS Code. Browse other repositories without closing your workspace.**
 
-## Try it with two projects
+[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=adityassarode.dock) · [User guide](docs/guide.md) · [Changelog](CHANGELOG.md)
 
-1. Select **Dock** in the Activity Bar. Choose **Add Folder**, then use **+** to add a second project.
-2. Expand that project and select a file. It opens in the current editor while your workspace stays in place.
-3. When you want to switch workspaces, press **Ctrl+Alt+O** (**⌘⌥O** on macOS), type a project name, and press **Enter**.
+</div>
 
-Already have a directory full of repositories? Run **Dock: Find My Projects…** from the Command Palette and choose which ones to add. You can also right-click a folder or file in Explorer and choose **Add to Dock**.
+Open an API route beside your frontend code, launch both projects as a set, or copy the keys and dependencies you need for a new service. To switch projects, press **Ctrl+Alt+O** (**⌘⌥O** on macOS) and search by name or note.
 
-![Find Projects shows three new repositories, the files Dock recognized, and the option to add all three.](images/find-projects.png)
+![Dock in VS Code showing how to add projects, check notifications, and find repositories.](images/demo.gif)
 
-## Find a project by what you were doing
+## Add your first project
 
-Right-click a project, choose **Set Note…**, and write a reminder such as *Check pagination on the search endpoint*. Next time, type `pagination` in the switcher. You don’t need to remember the folder name.
+Select **Dock** in the Activity Bar, then **Add Folder**. Use **+** beside **Projects** to add another folder, save an individual file, or clone a Git repository. You can also right-click a file or folder in Explorer and choose **Add to Dock**.
 
-![The switcher matches the word pagination in the note for Atlas API and offers to open a new window, launch a terminal, or add the project to the workspace.](images/switcher.png)
+![The Add your projects and files page in Dock’s VS Code walkthrough, with Add to Dock and Find My Projects actions.](images/add-projects.png)
 
-## Work across repositories
+## Find repositories on your computer
 
-Keep the frontend open while you check an API route. Expand the API project in Dock and select `routes.py`. Your frontend tab stays open beside it.
+Choose **+ → Find My Projects…** to review discovered projects. Each result shows its path and the file that identified it. Check the repositories you want. In this example, **Add 2 selected** saves both Python projects. Use **Scan another folder…** for a directory outside the usual locations.
 
-![Atlas API expanded in Dock with routes.py open beside search.ts. Open Folders lists the three folders in this window.](images/workspace.png)
+![Find Projects shows two Python projects selected for import, one unchecked Node.js project, and expandable scan details.](images/find-projects.png)
 
-- **Pins** keep a project or a single file like `Release notes.md` at the top. Right-click it and choose **Pin to Top**.
-- **Groups** organize your saved projects. Choose **Move to Group…** to put related repositories together.
-- **Open Folders** lists the folders in this window when you have more than one open. The first is marked **Primary**.
+## Open related projects together
 
-[See the sidebar in a dark theme](docs/guide.md#read-the-sidebar)
+Expand a folder in **Projects** to browse its files. Select a file to open it in the current editor. **Open Folders** shows the folders in the current VS Code window when it contains more than one. The star marks the first folder in the workspace.
 
-### Open a frontend and API together
+<img src="images/open-folders.png" width="360" alt="Open Folders with Orbit Web marked Primary, followed by Team docs and Atlas API." />
 
-Run **Dock: Create Set…**, select both projects, and name the set *Local stack*. Next time, choose **Dock: Open Set…** and select *Local stack* to open both folders in one workspace.
+To reopen the same combination later, run **Dock: Create Set…** from the Command Palette. Select your projects and name the set. Run **Dock: Open Set…** to bring them back in one window.
 
-![The set picker offers Local stack with two projects and Search services with three.](images/sets.png)
+## Reuse API keys and requirements
 
-### Save the commands you run every day
+Both lists follow you across projects. Choose **+** to add an entry, the pencil to edit it, or right-click to delete it.
 
-Right-click a project and choose **Edit Commands…**. Mark the development server to run with **Start Project**. Keep tests and linting available through **Run Command…** for when you need them.
+- **Copy one** with the icon on its row.
+- **Copy several** by selecting rows with Ctrl, ⌘, or Shift. Click the copy icon in the section header or press **Ctrl+C** (**⌘C** on macOS).
 
-![Atlas API commands with the development server marked for startup, plus separate test and lint commands.](images/commands.png)
+### My API Keys
 
-Each startup command gets its own terminal. **Stop Project** closes the terminals Dock started for that project.
+Enter a variable name such as `GOOGLE_API_KEY` and its value. Dock stores both in VS Code SecretStorage and masks the value in the sidebar. Copying the selection puts one `NAME=value` line per key on your clipboard, ready to paste into a local `.env` file.
 
-### Create a file in the right folder
+<img src="images/my-api-keys.png" width="360" alt="My API Keys with GOOGLE_API_KEY and OPENAI_API_KEY selected together. All three values are masked." />
 
-Right-click the API project and choose **Create New File**. Enter `docs/search.md` to create the file and any missing folders. Check the destination under the input before pressing **Enter**.
+### My Requirements
 
-![The New File prompt confirms that docs/search.md will be created in Atlas API.](images/create-file.png)
+Save a package name or a version constraint. Copy the selected lines into `requirements.txt` with the version pins intact.
 
-The **Create New File** and **Create New Folder** buttons at the top of Dock use your default location, initially `Documents/Dock`. Change it with **Dock: Manage Workspace Locations…**.
+<img src="images/my-requirements.png" width="360" alt="My Requirements with fastapi==0.115.0 and langgraph selected for copying." />
 
-## Before you commit
+You control where to paste. Neither list writes project files or installs packages. Clipboard history can retain copied secrets. Deleting a key from Dock leaves it active with its provider.
 
-Open the bell in Dock to review uncommitted changes, unpushed commits, and files such as `.env` that Git may include. Run **Dock: Check for Secrets** to look for common credentials and large files in a local project.
+## Common tasks
 
-Review staged changes yourself. A scan can miss credentials, and adding a file to `.gitignore` won’t remove it from Git history. Rotate any key you’ve exposed.
-
-![Dock notifications group an unignored .env file and uncommitted changes by priority.](images/notifications.png)
+| To do this | In Dock |
+| --- | --- |
+| Pick up where you left off | Choose **Set Note…** on a project. Search for a word from the note in **Switch Project…**. |
+| Keep a file or repository handy | Right-click it and choose **Pin to Top**. |
+| Start a dev server | Save the command under **Edit Commands…** and mark it **Run on Start Project**. Use **Stop Project** to close its terminal. |
+| Review Git changes | Open the bell to check uncommitted work, unpushed commits, and sensitive files Git could include. |
 
 ## Installation and privacy
 
-Dock requires VS Code 1.88 or later. To install from Quick Open (**Ctrl+P** or **⌘P**), enter `ext install adityassarode.dock`.
+Dock requires VS Code 1.88 or later. To install from Quick Open, press **Ctrl+P** (**⌘P** on macOS), enter `ext install adityassarode.dock`, and press **Enter**.
 
-Dock stores its project list in VS Code and sends no usage telemetry. Project exports can include paths, notes, and saved commands. Review the JSON before sharing it.
+Dock sends no usage telemetry. Project exports include paths, notes, and saved commands. Both personal lists stay out of exports. Review staged changes before committing, even after running **Dock: Check for Secrets**.
 
-[Shortcuts and settings](docs/guide.md#shortcuts-and-settings) · [Troubleshooting](docs/guide.md#troubleshooting) · [Report an issue](https://github.com/adityassarode/Dock/issues) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Settings and shortcuts](docs/guide.md#shortcuts-and-settings) · [Troubleshooting](docs/guide.md#troubleshooting) · [Report an issue](https://github.com/adityassarode/Dock/issues) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

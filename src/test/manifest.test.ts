@@ -156,7 +156,14 @@ test("docs: linked files exist and vsce can resolve local media over HTTPS", () 
       const target = path.resolve(root, path.dirname(file), url.split("#")[0]);
       assert.ok(target.startsWith(root + path.sep) && fs.statSync(target).isFile(), `${file}: ${url}`);
     }
-    for (const m of source.matchAll(/<img[^>]+src=["']([^"']+)/g)) assert.match(m[1], /^https:\/\//);
+    // vsce also rewrites relative HTML image paths, which let us size 2x captures.
+    for (const [tag, url] of source.matchAll(/<img\b[^>]*src=["']([^"']+)["'][^>]*>/g)) {
+      assert.match(tag, /alt="[^"]+"/);
+      if (url.startsWith("https://")) continue;
+      assert.match(url, /^[.\w/-]+\.png$/);
+      const target = path.resolve(root, path.dirname(file), url);
+      assert.ok(target.startsWith(root + path.sep) && fs.statSync(target).isFile(), url);
+    }
   }
 });
 
@@ -164,4 +171,13 @@ test("docs: every setting in the user guide is available in this version", () =>
   const guide = fs.readFileSync(path.join(root, "docs/guide.md"), "utf8");
   const settings = new Set(guide.match(/dock\.[\w.]+/g));
   assert.deepEqual(settings, new Set(Object.keys(c.configuration.properties)));
+});
+
+test("docs: changelog lists releases in descending semantic version order", () => {
+  const notes = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+  const versions = [...notes.matchAll(/^## \[?(\d+\.\d+\.\d+)\]?/gm)].map(m => m[1]);
+  assert.equal(versions[0], pkg.version);
+  for (let i = 1; i < versions.length; i++) {
+    assert.ok(versions[i - 1].localeCompare(versions[i], "en", { numeric: true }) > 0, versions.join(", "));
+  }
 });
