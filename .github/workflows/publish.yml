@@ -15,7 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  github-release:
+    outputs:
+      checksum: ${{ steps.attach.outputs.checksum }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -39,31 +41,52 @@ jobs:
           unzip -p "$file" extension/package.json | jq -e --arg v "${TAG#v}" '.publisher == "adityassarode" and .name == "dock" and .version == $v'
           echo "VSIX=$file" >> "$GITHUB_ENV"
       - name: Attach the verified package to the existing GitHub release
+        id: attach
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release view "$TAG" --json assets > assets.json
-          digest=$(jq -r --arg file "$VSIX" '.assets[] | select(.name == $file) | .digest' assets.json)
-          if [[ -z "$digest" ]]; then
-            gh release upload "$TAG" "$VSIX"
+          if jq -e --arg file "$VSIX" 'any(.assets[]; .name == $file)' assets.json > /dev/null; then
+            gh release download "$TAG" --pattern "$VSIX" --dir published
+            cmp "$VSIX" "published/$VSIX"
           else
-            [[ "$digest" == "sha256:$(sha256sum "$VSIX" | cut -d' ' -f1)" ]]
+            gh release upload "$TAG" "$VSIX"
           fi
-      - uses: actions/setup-node@v4
-        if: inputs.marketplace
+          echo "checksum=$(sha256sum "$VSIX" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  marketplace:
+    needs: github-release
+    if: inputs.marketplace
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the verified release asset
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          EXPECTED: ${{ needs.github-release.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          file="dock-${TAG#v}.vsix"
+          gh release download "$TAG" --pattern "$file"
+          echo "$EXPECTED  $file" | sha256sum --check
+          echo "VSIX=$file" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Install the Marketplace CLI
-        if: inputs.marketplace
-        run: npm install --global @vscode/vsce@4.1.1
-      - name: Publish the same VSIX to the Marketplace
-        if: inputs.marketplace
+        run: npm install --global --ignore-scripts @vscode/vsce@4.1.1
+      - name: Publish to the VS Code Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
-          if [[ -z "$VSCE_PAT" ]]; then
-            echo "::error::Add the VSCE_PAT repository secret to publish to the Marketplace."
-            exit 1
+          if [[ -n "$VSCE_PAT" ]]; then
+            vsce publish --packagePath "$VSIX"
+          else
+            vsce publish --oidc --packagePath "$VSIX"
           fi
-          vsce publish --packagePath "$VSIX"
