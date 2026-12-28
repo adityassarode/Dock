@@ -6,7 +6,7 @@
 
 **A project manager for VS Code. Browse other repositories without closing your workspace.**
 
-[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=adityassarode.dock) · [User guide](docs/guide.md) · [Changelog](CHANGELOG.md)
+[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=adityassarode.dock) · [User guide](docs/guide.md)
 
 </div>
 
