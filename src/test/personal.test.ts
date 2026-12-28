@@ -19,7 +19,16 @@ function setup() {
   const prompts: InputBoxOptions[] = [];
   const clipboard: string[] = [];
   const selection: string[] = [];
-  fake.window.createTreeView = () => ({ selection });
+  const events = new Map<string, EventEmitter<{ selection: string[] }>>();
+  const contexts = new Map<string, boolean>();
+  fake.commands = { executeCommand: (cmd: string, context: string, value: boolean) => {
+    if (cmd === "setContext") contexts.set(context, value);
+  }};
+  fake.window.createTreeView = (id: string) => {
+    const changes = new EventEmitter<{ selection: string[] }>();
+    events.set(id, changes);
+    return { selection, onDidChangeSelection: changes.event };
+  };
   fake.window.onDidChangeWindowState = () => ({ dispose() {} });
   fake.window.showInputBox = (opts: InputBoxOptions) => { prompts.push(opts); return inputs.shift(); };
   fake.window.showQuickPick = () => inputs.shift();
@@ -27,8 +36,18 @@ function setup() {
   fake.env.clipboard.writeText = async (text: string) => { clipboard.push(text); };
   const keys = new PersonalList(ctx, "dock.apiKeys");
   const requirements = new PersonalList(ctx, "dock.requirements");
-  return { ctx, records, keys, requirements, inputs, prompts, clipboard, selection };
+  return { ctx, records, keys, requirements, inputs, prompts, clipboard, selection, events, contexts };
 }
+
+test("copy actions follow the selection in each personal section independently", () => {
+  const { events, contexts } = setup();
+  events.get("dock.apiKeys")!.fire({ selection: ["API_KEY"] });
+  events.get("dock.requirements")!.fire({ selection: ["httpx", "fastapi"] });
+  assert.equal(contexts.get("dock.apiKeys.hasSelection"), true);
+  events.get("dock.apiKeys")!.fire({ selection: [] });
+  assert.equal(contexts.get("dock.apiKeys.hasSelection"), false);
+  assert.equal(contexts.get("dock.requirements.hasSelection"), true);
+});
 
 test("keys stay in SecretStorage and only names reach rows and edit prompts", async () => {
   const { ctx, keys, inputs, prompts, selection, clipboard } = setup();

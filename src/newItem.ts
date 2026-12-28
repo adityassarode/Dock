@@ -20,7 +20,7 @@ const BTN_CHANGE = "Choose a different location";
 /**
  * New File and New Folder.
  *  - Right-click a project or folder, or use the small buttons on it: created there.
- *  - The buttons at the top of Dock, the command palette and the blank row: created in the Dock workspace location
+ *  - Project Actions and the Command Palette: created in the Dock workspace location
  *    (Documents/Dock by default), whatever is selected. The first time, Dock asks the person to confirm it.
  * The place is always shown in the prompt, and can be changed there.
  */
@@ -79,7 +79,7 @@ export class NewItems {
       const u = toUri(arg);
       if (u) return this.describe(await this.asDirectory(u));
     }
-    // Everything else (the buttons at the top, the command palette, the blank row): the Dock workspace location.
+    // Everything else (Project Actions or the Command Palette): the Dock workspace location.
     // The first time, Dock explains it and asks the person to confirm or change it.
     const loc = await this.locations.resolveDefaultForUse();
     if (!loc) return undefined;

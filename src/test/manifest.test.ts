@@ -51,21 +51,22 @@ test("manifest: submenus referenced by menus are declared", () => {
   for (const id of ids) assert.ok(Array.isArray(c.menus[id]), `${id} has a menu`);
 });
 
-test("manifest: the Dock toolbar is + , bell, refresh, create file, create folder, switch, in that order, with no duplicates", () => {
-  const nav = c.menus["view/title"].filter((m: { group?: string }) => /^navigation@/.test(m.group ?? ""));
-  const order = (cmd: string): number => Number(nav.find((m: { command: string }) => m.command === cmd)?.group.split("@")[1]);
-  const seq = ["dock.add", "dock.notifications", "dock.refresh", "dock.files.newFile", "dock.files.newFolder", "dock.quickSwitch"].map(order);
-  assert.ok(seq.every((n, i) => Number.isFinite(n) && (i === 0 || n > seq[i - 1])), `order is ${seq.join(",")}`);
-  for (const id of ["dock.refresh", "dock.files.newFile", "dock.files.newFolder"]) assert.equal(c.menus["view/title"].filter((m: { command: string }) => m.command === id).length, 1, `${id} appears once in the toolbar menu`);
-  const notif = nav.filter((m: { command: string }) => /^dock\.notifications/.test(m.command));
-  assert.ok(notif.every((m: { group: string }) => m.group === "navigation@2"), "both notification icons share one slot, shown one at a time");
-  const icon = (id: string): string => c.commands.find((x: { command: string }) => x.command === id).icon;
-  assert.equal(icon("dock.refresh"), "$(refresh)");
-  assert.equal(icon("dock.files.newFile"), "$(new-file)");
-  assert.equal(icon("dock.files.newFolder"), "$(new-folder)");
-  const title = (id: string): string => c.commands.find((x: { command: string }) => x.command === id).title;
-  assert.equal(title("dock.files.newFile"), "Create New File");
-  assert.equal(title("dock.files.newFolder"), "Create New Folder");
+test("manifest: Projects has four toolbar slots and no overflow menu", () => {
+  const header = c.menus["view/title"].filter((m: { when: string }) => m.when.startsWith("view == dock.projects"));
+  assert.deepEqual(header.map((m: { command?: string; submenu?: string; group: string }) => [m.command ?? m.submenu, m.group]), [
+    ["dock.add", "navigation@1"],
+    ["dock.notifications", "navigation@2"],
+    ["dock.notifications.new", "navigation@2"],
+    ["dock.quickSwitch", "navigation@3"],
+    ["dock.projectActions", "navigation@4"],
+  ]);
+  assert.match(header[1].when, /&& !dock\.hasNotifications$/);
+  assert.match(header[2].when, /&& dock\.hasNotifications$/);
+  const actions = c.submenus.find((m: { id: string }) => m.id === "dock.projectActions");
+  assert.equal(actions.icon, "$(settings)");
+  for (const id of ["dock.refresh", "dock.collapseProjects", "dock.files.newFile", "dock.files.newFolder"]) {
+    assert.equal(c.menus[actions.id].filter((m: { command: string }) => m.command === id).length, 1, id);
+  }
 });
 
 test("manifest: files in Dock get a pin button in place of the X, and the X is still in the right-click menu", () => {
@@ -81,12 +82,15 @@ test("manifest: files in Dock get a pin button in place of the X, and the X is s
   assert.ok(!new RegExp(open.when.match(/=~ \/(.*)\//)[1]).test("dockFileItem.missing"), "a missing file cannot be opened");
 });
 
-test("manifest: the empty row has a right-click menu, there is no 'New file or folder…' row, and the context value matches the code", () => {
-  const rows = c.menus["view/item/context"].filter((m: { when: string }) => /dockEmptySpace/.test(m.when));
-  assert.deepEqual(rows.map((m: { command: string }) => m.command).sort(), ["dock.files.newFile", "dock.files.newFolder"]);
-  assert.ok(code.includes('"dockEmptySpace"'));
-  assert.ok(!code.includes("New file or folder…"), "the labelled row is gone");
-  assert.ok(!declared.includes("dock.files.newMenu"));
+test("manifest: file creation is available on projects and folders without a blank row", () => {
+  const rows = c.menus["view/item/context"];
+  assert.ok(!rows.some((m: { when: string }) => m.when.includes("dockEmptySpace")));
+  for (const cmd of ["dock.files.newFile", "dock.files.newFolder"]) {
+    const menus = rows.filter((m: { command: string; group: string }) => m.command === cmd && !m.group.startsWith("inline"));
+    for (const type of ["dockProject", "dockFolder"]) {
+      assert.ok(menus.some((m: { when: string }) => m.when.includes(type)));
+    }
+  }
 });
 
 test("manifest: the Draw and Annotate feature is completely gone", () => {
@@ -132,7 +136,7 @@ test("packaging: every file the extension needs at run time is NOT excluded by .
     "package.json", "README.md", "CHANGELOG.md", "LICENSE", pkg.icon, pkg.main.replace(/^\.\//, ""),
     "media/find/find.js", "media/find/find.css", "media/walkthrough/files.md", "media/dock.svg",
     // the folder icons of the project rows (icons.ts builds these names): without them the rows show no icon
-    ...["base", "open", "work"].flatMap((state) => ["light", "dark"].map((theme) => `media/icons/folder-${state}-${theme}.svg`)),
+    ...["base", "open", "work", "base-expanded", "open-expanded", "work-expanded"].flatMap((state) => ["light", "dark"].map((theme) => `media/icons/folder-${state}-${theme}.svg`)),
   ];
   for (const f of need) {
     assert.ok(fs.existsSync(path.join(root, f)) || f.startsWith("dist/"), `${f} exists (dist/ is built)`);

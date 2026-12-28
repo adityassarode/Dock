@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Simplified the Projects toolbar to Add, Notifications, Switch Project, and **Project Actions**. The sliders menu includes Refresh, Collapse All Projects, and file creation. The **…** beside Dock controls which views are visible.
+- Removed the blank first row and shortened the project count to leave more room in narrow sidebars.
+- Project folders now open and close visually as you expand and collapse them. Files and folders inside a project follow your VS Code file icon theme.
+- Replaced large empty-list buttons with inline links. The copy button in each personal section header appears when you select entries.
+
 ## 0.3.0
 
 ### Added

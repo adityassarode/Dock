@@ -16,7 +16,9 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
   constructor(private readonly ctx: vscode.ExtensionContext, private readonly id: ListId) {
     this.keys = id === "dock.apiKeys";
     this.view = vscode.window.createTreeView(id, { treeDataProvider: this, canSelectMany: true });
-    ctx.subscriptions.push(this.view, this.changes);
+    ctx.subscriptions.push(this.view, this.changes, this.view.onDidChangeSelection(({ selection }) => {
+      void vscode.commands.executeCommand("setContext", id + ".hasSelection", selection.length > 0);
+    }));
     if (this.keys) {
       ctx.subscriptions.push(ctx.secrets.onDidChange(e => {
         if (e.key === id) this.changes.fire();

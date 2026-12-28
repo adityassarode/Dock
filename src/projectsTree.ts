@@ -7,21 +7,7 @@ import { FILES_MIME, PROJECTS_MIME, URI_LIST } from "./mimes";
 import { ProjectStore } from "./store";
 import { baseName, cfg, displayPath, isInside, isLocal, parentOf, relativeTime } from "./util";
 
-export type Node = GroupNode | ProjectNode | SetNode | FileNode | DockFileNode | SpacerNode;
-
-/**
- * An empty row at the top of the list. It gives the list a little room under the title.
- * Right-click it for Create New File and Create New Folder.
- */
-export class SpacerNode extends vscode.TreeItem {
-  readonly kind = "spacer" as const;
-  parent: Node | undefined = undefined;
-  constructor() {
-    super("\u00A0", vscode.TreeItemCollapsibleState.None);
-    this.id = "spacer";
-    this.contextValue = "dockEmptySpace";
-  }
-}
+export type Node = GroupNode | ProjectNode | SetNode | FileNode | DockFileNode;
 
 /** A group the user made, or the "Sets" heading. */
 export class GroupNode extends vscode.TreeItem {
@@ -31,6 +17,9 @@ export class GroupNode extends vscode.TreeItem {
     super(label, vscode.TreeItemCollapsibleState.Expanded);
     this.id = `g:${key}`;
     this.contextValue = "dockGroup";
+    this.iconPath = key === "sets"
+      ? new vscode.ThemeIcon("layers", new vscode.ThemeColor("charts.purple"))
+      : new vscode.ThemeIcon("library", new vscode.ThemeColor("charts.yellow"));
     this.description = key === "sets" ? "" : String(projects.length);
   }
 }
@@ -41,7 +30,7 @@ export class SetNode extends vscode.TreeItem {
     super(set.name, vscode.TreeItemCollapsibleState.Collapsed);
     this.id = `set:${set.id}`;
     this.contextValue = "dockSet";
-    this.iconPath = new vscode.ThemeIcon("layers");
+    this.iconPath = new vscode.ThemeIcon("package", new vscode.ThemeColor("charts.purple"));
     this.description = `${count} project${count === 1 ? "" : "s"}`;
     this.tooltip = "A set opens its projects together in one window.";
   }
@@ -60,20 +49,24 @@ export class ProjectNode extends vscode.TreeItem {
   readonly kind = "project" as const;
   /** The folder of the project. Commands read this. */
   readonly uri: vscode.Uri;
-  constructor(public readonly project: DockProject, public parent: Node | undefined, info: ProjectInfo, icons: IconProvider) {
+  readonly state: FolderState;
+  constructor(public readonly project: DockProject, public parent: Node | undefined, info: ProjectInfo) {
     super(project.name, project.missing ? vscode.TreeItemCollapsibleState.None : vscode.TreeItemCollapsibleState.Collapsed);
     this.uri = vscode.Uri.parse(project.uri);
+    this.state = info.state;
     this.id = `${parent?.id ?? "root"}/${project.id}`;
     this.resourceUri = vscode.Uri.parse(`dock-project:/${project.id}`);
     this.contextValue = "dockProject" + (project.pinned ? ".pinned" : "") + (project.missing ? ".missing" : "");
 
     const bits: string[] = [];
+    if (info.current) bits.push("Active");
     if (info.branch) bits.push(info.branch);
+    else if (project.kind && !info.current) bits.push(project.kind);
     if (info.status?.ahead) bits.push(`↑${info.status.ahead}`);
     if (info.status?.behind) bits.push(`↓${info.status.behind}`);
-    this.description = project.missing ? "folder not found" : bits.join(" ");
+    this.description = project.missing ? "folder not found" : bits.join(" · ");
 
-    this.iconPath = project.missing ? new vscode.ThemeIcon("warning", new vscode.ThemeColor("list.warningForeground")) : icons.folder(info.state);
+    if (project.missing) this.iconPath = new vscode.ThemeIcon("warning", new vscode.ThemeColor("list.warningForeground"));
 
     const md = new vscode.MarkdownString(undefined, true);
     md.appendMarkdown(`**${project.name}**${info.current ? "  ·  open in this window" : ""}\n\n`);
@@ -129,6 +122,15 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
   private readonly emitter = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.emitter.event;
   view?: vscode.TreeView<Node>;
+  // A project can be expanded in the library and collapsed inside a set.
+  private readonly expanded = new Set<string>();
+
+  setExpanded(node: Node, expanded: boolean): void {
+    if (node.kind !== "project" || !node.id || this.expanded.has(node.id) === expanded) return;
+    if (expanded) this.expanded.add(node.id);
+    else this.expanded.delete(node.id);
+    this.refresh(node);
+  }
 
   constructor(private readonly store: ProjectStore, private readonly attention: AttentionService, private readonly icons: IconProvider) {}
 
@@ -137,6 +139,9 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
   }
 
   getTreeItem(el: Node): vscode.TreeItem {
+    if (el.kind === "project" && el.id && !el.project.missing) {
+      el.iconPath = this.icons.folder(el.state, this.expanded.has(el.id));
+    }
     return el;
   }
 
@@ -158,7 +163,7 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
     const st = this.attention.stateOf(p);
     const current = this.store.current()?.id === p.id;
     const state: FolderState = this.attention.needsAttention(p) ? "work" : current ? "open" : "base";
-    return new ProjectNode(p, parent, { branch: st.branch, status: st.status, pending: this.attention.describe(p), current, click: cfg().get<string>("clickBehavior", "expand"), state }, this.icons);
+    return new ProjectNode(p, parent, { branch: st.branch, status: st.status, pending: this.attention.describe(p), current, click: cfg().get<string>("clickBehavior", "expand"), state });
   }
 
   async getChildren(el?: Node): Promise<Node[]> {
@@ -170,7 +175,7 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
     if (el.kind === "set") {
       return el.set.projectIds.map((id) => this.store.byId(id)).filter((p): p is DockProject => !!p).map((p) => this.projectNode(p, el));
     }
-    if (el.kind === "spacer" || el.kind === "dockfile") return [];
+    if (el.kind === "dockfile") return [];
     const dir = el.kind === "project" ? (el.project.missing ? undefined : el.uri) : el.isDir ? el.uri : undefined;
     return dir ? this.listDir(dir, el) : [];
   }
@@ -190,7 +195,7 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
     for (const g of this.store.groups()) out.push(new GroupNode(`group:${g}`, g, list.filter((p) => !p.pinned && p.group === g)));
     for (const f of files.filter((x) => !x.pinned)) out.push(new DockFileNode(f));
     if (this.store.sets.length) out.push(new GroupNode("sets", "Sets", []));
-    return out.length ? [new SpacerNode(), ...out] : [];
+    return out;
   }
 
   private async listDir(dir: vscode.Uri, parent: Node): Promise<Node[]> {
@@ -320,7 +325,7 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
   }
 
   private async dropProjects(ids: string[], target: Node | undefined): Promise<void> {
-    if (!target || target.kind === "spacer") {
+    if (!target) {
       // Dropping on empty space: back to the plain list, at the end.
       await this.store.pin(ids, false);
       await this.store.setGroup(ids, undefined);

@@ -48,9 +48,12 @@ export function activate(ctx: vscode.ExtensionContext): void {
     treeDataProvider: tree,
     dragAndDropController: tree,
     canSelectMany: true,
-    showCollapseAll: true,
   });
   tree.view = projectsView;
+  ctx.subscriptions.push(
+    projectsView.onDidExpandElement(({ element }) => tree.setExpanded(element, true)),
+    projectsView.onDidCollapseElement(({ element }) => tree.setExpanded(element, false)),
+  );
   const wsView = vscode.window.createTreeView("dock.workspace", {
     treeDataProvider: wsTree,
     dragAndDropController: wsTree,
@@ -63,7 +66,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     const n = problems + info;
     void vscode.commands.executeCommand("setContext", "dock.hasNotifications", n > 0);
     const count = store.projects.length;
-    projectsView.description = count ? `${count} project${count === 1 ? "" : "s"}` : undefined;
+    projectsView.description = count ? String(count) : undefined;
     projectsView.badge = n ? { value: n, tooltip: `${n} thing${n === 1 ? "" : "s"} to look at. Click the bell.` } : undefined;
   }
 
@@ -162,6 +165,10 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   // ---------- adding ----------
   reg("dock.add", () => ops.addMenu());
+  reg("dock.collapseProjects", async () => {
+    await vscode.commands.executeCommand("dock.projects.focus");
+    await vscode.commands.executeCommand("list.collapseAll");
+  });
   reg("dock.quickSwitch", () => ops.quickSwitch());
   reg("dock.addToDock", async (uri?: vscode.Uri, all?: vscode.Uri[]) => {
     const fromNode = toUri(uri);

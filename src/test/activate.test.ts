@@ -90,7 +90,7 @@ const vscodeFake: Record<string, unknown> = {
     activeTextEditor: undefined,
     visibleTextEditors: [],
     tabGroups: { activeTabGroup: { activeTab: undefined } },
-    createTreeView: (id: string) => { treeViews.push(id); return { ...disposable, selection: [], onDidChangeSelection: () => disposable, onDidChangeVisibility: () => disposable, reveal: async () => undefined }; },
+    createTreeView: (id: string) => { treeViews.push(id); return { ...disposable, selection: [], onDidChangeSelection: () => disposable, onDidExpandElement: () => disposable, onDidCollapseElement: () => disposable, onDidChangeVisibility: () => disposable, reveal: async () => undefined }; },
     createStatusBarItem: () => ({ ...disposable, show() { /* nothing */ }, hide() { /* nothing */ } }),
     createOutputChannel: () => ({ ...disposable, appendLine() { /* nothing */ }, show() { /* nothing */ } }),
     registerFileDecorationProvider: () => disposable,

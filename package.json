@@ -2,7 +2,7 @@
   "name": "dock",
   "displayName": "Dock – Project Manager & Switcher",
   "description": "Browse files across repositories without switching windows. Find projects by name or note, open related folders together, and run saved commands.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "adityassarode",
   "author": {
     "name": "Aditya Sarode"
@@ -83,7 +83,7 @@
     "viewsWelcome": [
       {
         "view": "dock.projects",
-        "contents": "Keep all your projects in one place and open any of them in a second.\n[Add Folder](command:dock.addFolder)\nOr [add a single file](command:dock.addFile), [find projects on this computer](command:dock.findProjects), [add the folder you have open](command:dock.addCurrent) or [import from Project Manager](command:dock.importProjectManager).\nNew here? [Take the quick tour](command:dock.tour)."
+        "contents": "[Add a folder](command:dock.addFolder) or [find projects](command:dock.findProjects) on this computer.\n[Add the current folder](command:dock.addCurrent) · [Take the tour](command:dock.tour)"
       },
       {
         "view": "dock.workspace",
@@ -91,11 +91,11 @@
       },
       {
         "view": "dock.apiKeys",
-        "contents": "[Add API Key](command:dock.apiKeys.add)"
+        "contents": "[Add an API key](command:dock.apiKeys.add) to copy it as NAME=value."
       },
       {
         "view": "dock.requirements",
-        "contents": "[Add Requirement](command:dock.requirements.add)"
+        "contents": "[Add a package](command:dock.requirements.add) to reuse it across projects."
       }
     ],
     "commands": [
@@ -510,6 +510,11 @@
         "title": "Delete Requirement…",
         "icon": "$(trash)",
         "category": "Dock"
+      },
+      {
+        "command": "dock.collapseProjects",
+        "title": "Collapse All Projects",
+        "category": "Dock"
       }
     ],
     "menus": {
@@ -735,99 +740,19 @@
           "group": "navigation@2"
         },
         {
-          "command": "dock.files.newFile",
-          "when": "view == dock.projects",
-          "group": "navigation@4"
-        },
-        {
-          "command": "dock.files.newFolder",
-          "when": "view == dock.projects",
-          "group": "navigation@5"
-        },
-        {
           "command": "dock.quickSwitch",
-          "when": "view == dock.projects",
-          "group": "navigation@6"
-        },
-        {
-          "command": "dock.findProjects",
-          "when": "view == dock.projects",
-          "group": "1_add@1"
-        },
-        {
-          "command": "dock.cloneRepo",
-          "when": "view == dock.projects",
-          "group": "1_add@2"
-        },
-        {
-          "command": "dock.importProjectManager",
-          "when": "view == dock.projects",
-          "group": "1_add@3"
-        },
-        {
-          "command": "dock.newProject",
-          "when": "view == dock.projects",
-          "group": "1_add@4"
-        },
-        {
-          "command": "dock.addWatchedFolder",
-          "when": "view == dock.projects",
-          "group": "1_add@5"
-        },
-        {
-          "command": "dock.freeUpSpace",
-          "when": "view == dock.projects",
-          "group": "2_tools@1"
-        },
-        {
-          "command": "dock.createSet",
-          "when": "view == dock.projects",
-          "group": "2_tools@2"
-        },
-        {
-          "command": "dock.refresh",
           "when": "view == dock.projects",
           "group": "navigation@3"
         },
         {
-          "command": "dock.exportProjects",
+          "submenu": "dock.projectActions",
           "when": "view == dock.projects",
-          "group": "3_more@2"
-        },
-        {
-          "command": "dock.importProjects",
-          "when": "view == dock.projects",
-          "group": "3_more@3"
-        },
-        {
-          "command": "dock.resetDismissed",
-          "when": "view == dock.projects",
-          "group": "4_help@1"
-        },
-        {
-          "command": "dock.tour",
-          "when": "view == dock.projects",
-          "group": "4_help@2"
-        },
-        {
-          "command": "dock.showLog",
-          "when": "view == dock.projects",
-          "group": "4_help@3"
-        },
-        {
-          "command": "dock.reportProblem",
-          "when": "view == dock.projects",
-          "group": "4_help@4"
+          "group": "navigation@4"
         },
         {
           "command": "dock.workspace.addFolder",
           "when": "view == dock.workspace",
           "group": "navigation"
-        },
-        {
-          "command": "dock.locations",
-          "when": "view == dock.projects",
-          "group": "2_tools@3"
         },
         {
           "command": "dock.apiKeys.add",
@@ -836,7 +761,7 @@
         },
         {
           "command": "dock.apiKeys.copy",
-          "when": "view == dock.apiKeys",
+          "when": "view == dock.apiKeys && dock.apiKeys.hasSelection",
           "group": "navigation@2"
         },
         {
@@ -846,7 +771,7 @@
         },
         {
           "command": "dock.requirements.copy",
-          "when": "view == dock.requirements",
+          "when": "view == dock.requirements && dock.requirements.hasSelection",
           "group": "navigation@2"
         }
       ],
@@ -1157,16 +1082,6 @@
           "group": "3_remove@1"
         },
         {
-          "command": "dock.files.newFile",
-          "when": "view == dock.projects && viewItem == dockEmptySpace",
-          "group": "1_new@1"
-        },
-        {
-          "command": "dock.files.newFolder",
-          "when": "view == dock.projects && viewItem == dockEmptySpace",
-          "group": "1_new@2"
-        },
-        {
           "command": "dock.file.pin",
           "when": "view == dock.projects && viewItem =~ /^dockFileItem(\\.missing)?$/",
           "group": "inline@1"
@@ -1215,6 +1130,84 @@
           "command": "dock.requirements.delete",
           "when": "view == dock.requirements",
           "group": "3_remove"
+        }
+      ],
+      "dock.projectActions": [
+        {
+          "command": "dock.refresh",
+          "group": "1_view@1"
+        },
+        {
+          "command": "dock.collapseProjects",
+          "group": "1_view@2"
+        },
+        {
+          "command": "dock.files.newFile",
+          "group": "2_create@1"
+        },
+        {
+          "command": "dock.files.newFolder",
+          "group": "2_create@2"
+        },
+        {
+          "command": "dock.locations",
+          "group": "2_create@3"
+        },
+        {
+          "command": "dock.findProjects",
+          "group": "3_library@1"
+        },
+        {
+          "command": "dock.cloneRepo",
+          "group": "3_library@2"
+        },
+        {
+          "command": "dock.newProject",
+          "group": "3_library@3"
+        },
+        {
+          "command": "dock.addWatchedFolder",
+          "group": "3_library@4"
+        },
+        {
+          "command": "dock.importProjectManager",
+          "group": "3_library@5"
+        },
+        {
+          "command": "dock.createSet",
+          "group": "4_sets@1"
+        },
+        {
+          "command": "dock.openSet",
+          "group": "4_sets@2"
+        },
+        {
+          "command": "dock.freeUpSpace",
+          "group": "5_manage@1"
+        },
+        {
+          "command": "dock.exportProjects",
+          "group": "5_manage@2"
+        },
+        {
+          "command": "dock.importProjects",
+          "group": "5_manage@3"
+        },
+        {
+          "command": "dock.resetDismissed",
+          "group": "5_manage@4"
+        },
+        {
+          "command": "dock.tour",
+          "group": "6_help@1"
+        },
+        {
+          "command": "dock.showLog",
+          "group": "6_help@2"
+        },
+        {
+          "command": "dock.reportProblem",
+          "group": "6_help@3"
         }
       ]
     },
@@ -1458,7 +1451,14 @@
           "description": "Other folders offered when you create a new file or folder."
         }
       }
-    }
+    },
+    "submenus": [
+      {
+        "id": "dock.projectActions",
+        "label": "Project Actions",
+        "icon": "$(settings)"
+      }
+    ]
   },
   "scripts": {
     "typecheck": "tsc -p ./ --noEmit",

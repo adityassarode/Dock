@@ -64,8 +64,8 @@ export type CreateTarget = "clicked-item" | "dock-location";
 /**
  * Decides where New File and New Folder go.
  * A project, folder or file the person right-clicked (or used the small button on) means "there".
- * Anything else means the Dock workspace location (Documents/Dock unless changed): the buttons at the top of Dock,
- * the command palette, and the blank row. What happens to be selected in the list does not matter.
+ * Project Actions and the Command Palette use the Dock workspace location (Documents/Dock by default).
+ * The current tree selection does not affect that destination.
  */
 export function createTarget(arg: unknown): CreateTarget {
   if (!arg || typeof arg !== "object") return "dock-location";

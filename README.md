@@ -24,7 +24,7 @@ Expand a project and select a file. Here, `routes.py` from Atlas API opens besid
 
 ## Add your first project
 
-Select **Dock** in the Activity Bar, then **Add Folder**. Use **+** beside **Projects** to add another folder, save an individual file, or clone a Git repository. You can also right-click a file or folder in Explorer and choose **Add to Dock**.
+Select **Dock** in the Activity Bar, then **Add a folder**. Use **+** beside **Projects** to add another folder, save an individual file, or clone a Git repository. You can also right-click a file or folder in Explorer and choose **Add to Dock**.
 
 ![The Add your projects and files page in Dock’s VS Code walkthrough, with Add to Dock and Find My Projects actions.](images/add-projects.png)
 
@@ -113,7 +113,7 @@ Right-click a project or a nested folder and choose **Create New File** or **Cre
 
 <img src="images/new-file.png" width="650" alt="The New File prompt confirms that docs/search.md will be created inside Atlas API." />
 
-The buttons in the **Projects** header use your default Dock location, initially `Documents/Dock`. Change it with **Manage Workspace Locations…**.
+The same commands in **Project Actions** (the sliders beside **Projects**) use your default Dock location, initially `Documents/Dock`. Change it with **Manage Workspace Locations…**.
 
 <img src="images/locations.png" width="650" alt="Dock workspace locations showing the recommended default and actions to add or change locations." />
 
@@ -131,9 +131,11 @@ To keep large folders on disk and exclude them from search and file watching, ri
 
 ## More project actions
 
-Open **…** beside **Projects** to watch a folder for new projects, import a Project Manager library, export your saved projects, restore hidden notifications, or open the Dock log.
+Use the **…** beside **Dock** to show or hide sidebar sections.
 
-<img src="images/actions-menu.png" width="650" alt="The Projects toolbar and More Actions menu with discovery, workspace, import, export, and support commands." />
+Open **Project Actions** (the sliders beside **Projects**) to watch a folder for new projects, import a Project Manager library, export your saved projects, restore hidden notifications, or open the Dock log.
+
+<img src="images/actions-menu.png" width="650" alt="The Projects toolbar and Project Actions menu with discovery, workspace, import, export, and support commands." />
 
 For controls specific to a selection, right-click a [project](images/project-actions.png), [file](images/file-actions.png), [set](images/set-actions.png), or [open folder](images/workspace-actions.png).
 

@@ -23,23 +23,35 @@ async function setup(projectNames: string[]) {
     needsAttention: (p: any) => !!status.get(p.id),
     describe: (p: any) => (status.get(p.id) ? "changes not saved in git" : ""),
   };
-  const icons = { folder: (state: string) => ({ state, light: Uri.file(`/i/${state}-l.svg`), dark: Uri.file(`/i/${state}-d.svg`) }) };
+  const icons = { folder: (state: string, expanded = false) => ({ state, expanded, light: Uri.file(`/i/${state}-l.svg`), dark: Uri.file(`/i/${state}-d.svg`) }) };
   const tree = new ProjectsTree(store, attention, icons);
   return { store, tree, status, root };
 }
 
-test("tree: the list is flat, with a spacer row first and no 'Projects' level", async () => {
+test("tree: the first row is a usable project", async () => {
   const { tree } = await setup(["a", "b"]);
   const nodes = await tree.getChildren();
-  assert.deepEqual(nodes.map((n: any) => n.kind), ["spacer", "project", "project"]);
-  assert.equal(nodes.filter((n: any) => n.kind === "spacer").length, 1, "one blank row at the top, and no extra row at the end");
-  assert.equal(nodes[0].contextValue, "dockEmptySpace");
-  assert.deepEqual(names(nodes.slice(1)), ["b", "a"]);
-  assert.equal(nodes[1].command, undefined); // a click never opens a window
-  assert.equal(nodes[0].command, undefined, "the blank row does nothing when clicked");
-  assert.equal(nodes[1].collapsibleState, 1);
-  assert.equal(nodes[1].contextValue, "dockProject");
-  assert.deepEqual(await tree.getChildren(nodes[0]), []);
+  assert.deepEqual(names(nodes), ["b", "a"]);
+  assert.equal(nodes[0].command, undefined);
+  assert.equal(nodes[0].collapsibleState, 1);
+  assert.equal(nodes[0].contextValue, "dockProject");
+});
+
+test("tree: folder icons track expansion independently in the library and sets", async () => {
+  const { store, tree } = await setup(["a", "b"]);
+  await store.createSet("Both", store.projects.map((p: any) => p.id));
+  const [first, , sets] = await tree.getChildren();
+  const [set] = await tree.getChildren(sets);
+  const copy = (await tree.getChildren(set)).find((n: any) => n.project.id === first.project.id);
+  assert.equal(tree.getTreeItem(first).iconPath.expanded, false);
+  tree.setExpanded(first, true);
+  assert.equal(tree.getTreeItem(first).iconPath.expanded, true);
+  assert.equal(tree.getTreeItem(copy).iconPath.expanded, false);
+  tree.refresh();
+  const [rebuilt] = await tree.getChildren();
+  assert.equal(tree.getTreeItem(rebuilt).iconPath.expanded, true);
+  tree.setExpanded(rebuilt, false);
+  assert.equal(tree.getTreeItem(rebuilt).iconPath.expanded, false);
 });
 
 test("tree: an empty Dock shows nothing, so the welcome text appears", async () => {
@@ -50,9 +62,9 @@ test("tree: an empty Dock shows nothing, so the welcome text appears", async () 
 test("tree: click behaviour can be changed in settings", async () => {
   const { tree } = await setup(["a"]);
   fake.settings.clickBehavior = "openNewWindow";
-  assert.equal((await tree.getChildren())[1].command.command, "dock.openNewWindow");
+  assert.equal((await tree.getChildren())[0].command.command, "dock.openNewWindow");
   fake.settings.clickBehavior = "openThisWindow";
-  assert.equal((await tree.getChildren())[1].command.command, "dock.open");
+  assert.equal((await tree.getChildren())[0].command.command, "dock.open");
   delete fake.settings.clickBehavior;
 });
 
@@ -66,13 +78,13 @@ test("tree: pinned first, headings only for groups and sets you made, files at t
   fs.writeFileSync(note, "x");
   await store.addFiles([Uri.file(note)]);
   const roots = await tree.getChildren();
-  assert.deepEqual(roots.map((r: any) => r.kind), ["spacer", "project", "project", "project", "group", "dockfile", "group"]);
-  assert.equal(roots[1].label, "a"); // pinned first
-  assert.equal(roots[1].contextValue, "dockProject.pinned");
+  assert.deepEqual(roots.map((r: any) => r.kind), ["project", "project", "project", "group", "dockfile", "group"]);
+  assert.equal(roots[0].label, "a"); // pinned first
+  assert.equal(roots[0].contextValue, "dockProject.pinned");
   assert.deepEqual(names(roots.filter((r: any) => r.kind === "group")), ["Work", "Sets"]);
-  const work = await tree.getChildren(roots[4]);
+  const work = await tree.getChildren(roots[3]);
   assert.deepEqual(names(work), ["b"]);
-  const sets = await tree.getChildren(roots[6]);
+  const sets = await tree.getChildren(roots[5]);
   assert.equal(sets[0].label, "Product");
   assert.equal(sets[0].description, "2 projects");
   const members = await tree.getChildren(sets[0]);
@@ -99,9 +111,11 @@ test("tree: a single file added to Dock opens on click, and a missing one says s
 test("tree: files appear inside the project, folders first, hidden names skipped", async () => {
   const { store, tree } = await setup(["app"]);
   fake.dirListing[Uri.parse(store.projects[0].uri).path] = [["z.txt", 1], ["src", 2], [".git", 2], ["a.txt", 1], ["node_modules", 2]];
-  const node = (await tree.getChildren())[1];
+  const node = (await tree.getChildren())[0];
   const kids = await tree.getChildren(node);
   assert.deepEqual(names(kids), ["src", "a.txt", "z.txt"]);
+  assert.equal(kids[0].iconPath, fake.ThemeIcon.Folder);
+  assert.equal(kids[1].iconPath, fake.ThemeIcon.File);
   assert.equal(kids[0].contextValue, "dockFolder");
   assert.equal(kids[1].command.command, "dock.files.open");
   assert.equal(kids[1].parent, node);
@@ -110,7 +124,7 @@ test("tree: files appear inside the project, folders first, hidden names skipped
 test("tree: missing projects are flagged and cannot be expanded", async () => {
   const { store, tree } = await setup(["gone"]);
   await store.update(store.projects[0].id, { missing: true });
-  const n = (await tree.getChildren())[1];
+  const n = (await tree.getChildren())[0];
   assert.equal(n.collapsibleState, 0);
   assert.equal(n.contextValue, "dockProject.missing");
   assert.equal(n.description, "folder not found");
@@ -123,7 +137,7 @@ test("tree: project icons show the state with a small dot", async () => {
   fake.workspace.workspaceFolders = [{ uri: Uri.parse(store.byId(id("a")).uri), name: "a", index: 0 }];
   status.set(id("c"), { dirty: true, ahead: 0, behind: 0 });
   const nodes = (await tree.getChildren()).filter((n: any) => n.kind === "project");
-  const state = (name: string): string => nodes.find((n: any) => n.project.name === name).iconPath.state;
+  const state = (name: string): string => tree.getTreeItem(nodes.find((n: any) => n.project.name === name)).iconPath.state;
   assert.equal(state("a"), "open");
   assert.equal(state("b"), "base");
   assert.equal(state("c"), "work");
@@ -153,7 +167,7 @@ test("tree: dragging projects onto groups, other projects and empty space", asyn
 
 test("tree: dragging files moves them with one rename edit each", async () => {
   const { tree, root } = await setup(["app"]);
-  const target = (await tree.getChildren())[1];
+  const target = (await tree.getChildren())[0];
   const item = (v: unknown): any => ({ asString: async () => JSON.stringify([v]) });
   fake.edits.length = 0;
   await tree.handleDrop(target, { get: (m: string) => (m === "application/vnd.code.tree.dock.files" ? item(Uri.file(path.join(root, "app", "x.txt")).toString()) : undefined) });
@@ -191,7 +205,7 @@ test("tree: pinned files sit at the top with pinned projects, and carry the righ
   await store.pinFiles([id("zeta.md")], true);
   const roots = await tree.getChildren();
   const order = roots.map((r: any) => r.kind === "dockfile" ? "file:" + r.file.name : r.kind === "project" ? "project:" + r.project.name : r.kind);
-  assert.deepEqual(order, ["spacer", "file:zeta.md", "project:b", "project:a", "file:alpha.md"].map((x) => x), "the pinned file is at the top, before unpinned projects");
+  assert.deepEqual(order, ["file:zeta.md", "project:b", "project:a", "file:alpha.md"].map((x) => x), "the pinned file is at the top, before unpinned projects");
   const pinned = roots.find((r: any) => r.kind === "dockfile" && r.file.name === "zeta.md");
   const plain = roots.find((r: any) => r.kind === "dockfile" && r.file.name === "alpha.md");
   assert.equal(pinned.contextValue, "dockFileItem.pinned");

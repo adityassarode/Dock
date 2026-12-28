@@ -26,6 +26,8 @@ Use **Find My Projects** when you want to review additions. Watched roots can ad
 
 ## Read the sidebar
 
+The **…** beside **Dock** shows or hides views. Hover over **Projects** to add an item, check notifications, switch projects, or open **Project Actions** with the sliders icon. That menu includes **Refresh** and **Collapse All Projects**.
+
 The upper list contains the projects and individual files you’ve saved. A blue folder marks a project. A green dot means the project is active. An amber dot takes priority when Git reports work or a risk that needs attention. Icons inside a project follow your Explorer file icon theme.
 
 <img src="../images/project-tree.png" width="360" alt="Atlas API expanded in Projects with src/routes.py selected." />
@@ -89,7 +91,7 @@ For Python projects, use **Set Python Environment…** to change the environment
 
 ## Files and disk space
 
-**Create New File** and **Create New Folder** use the folder you right-click. The corresponding buttons in the view header use your Dock location, initially `Documents/Dock`. Run **Manage Workspace Locations…** to change it. Type `docs/notes.md` to create intermediate folders as needed.
+**Create New File** and **Create New Folder** use the folder you right-click. The same commands in **Project Actions** use your Dock location, initially `Documents/Dock`. Run **Manage Workspace Locations…** to change it. Type `docs/notes.md` to create intermediate folders as needed.
 
 Right-click a file inside a project for **Open to the Side**, **Rename…**, and **Copy Relative Path**. Check the target before moving a file to the Trash.
 

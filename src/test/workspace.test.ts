@@ -74,12 +74,12 @@ test("opensAsText and collidesWith", () => {
   assert.equal(collidesWith(["Notes.md"], "notes2.md"), undefined);
 });
 
-test("createTarget: only something the person clicked means 'there'; the buttons at the top mean the Dock workspace location", () => {
+test("createTarget: only project and folder rows override the Dock workspace location", () => {
   // the toolbar buttons and the command palette call the command with nothing
   assert.equal(createTarget(undefined), "dock-location");
   assert.equal(createTarget(null), "dock-location");
-  // the blank row, a single Dock file, a group, and odd values
-  for (const v of [{ kind: "spacer" }, { kind: "dockfile", file: { id: "f" } }, { kind: "group" }, {}, "text", 5, true, [], { kind: "project" }, { kind: "file" }]) assert.equal(createTarget(v), "dock-location", JSON.stringify(v));
+  // a single Dock file, a group, and odd values
+  for (const v of [{ kind: "dockfile", file: { id: "f" } }, { kind: "group" }, {}, "text", 5, true, [], { kind: "project" }, { kind: "file" }]) assert.equal(createTarget(v), "dock-location", JSON.stringify(v));
   // a project, a folder or file in a project, or a plain Uri (Explorer)
   assert.equal(createTarget({ kind: "project", project: { id: "p" } }), "clicked-item");
   assert.equal(createTarget({ kind: "file", uri: { fsPath: "/a" }, isDir: true }), "clicked-item");
