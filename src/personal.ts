@@ -1,9 +1,7 @@
 import * as vscode from "vscode";
+import { keyName, oneLine, parsePersonalLines, PersonalEntry as Entry } from "./core/personal";
 
 type ListId = "dock.apiKeys" | "dock.requirements";
-type Entry = { name: string; value?: string };
-
-const oneLine = (s: string): boolean => !/[\r\n\0]/.test(s) && !!s.trim();
 
 // Only names reach the tree, the command arguments and the selection. Keep the
 // complete key list (including its index) inside a single SecretStorage record.
@@ -37,7 +35,7 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
     // Never propagate a JSON parser error containing part of a secret to the log.
     try {
       const entries: Entry[] = JSON.parse(saved);
-      if (entries.every(e => /^[A-Za-z_][A-Za-z0-9_]*$/.test(e.name) && typeof e.value === "string" && oneLine(e.value))) return entries;
+      if (entries.every(e => keyName.test(e.name) && typeof e.value === "string" && oneLine(e.value))) return entries;
     } catch { /* use a safe error below */ }
     throw new Error("Dock could not read the saved API keys.");
   }
@@ -45,6 +43,7 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
   async getChildren(parent?: string): Promise<string[]> {
     if (parent !== undefined) return [];
     const rows = await this.read();
+    void vscode.commands.executeCommand("setContext", this.id + ".hasEntries", rows.length > 0);
     this.view.description = rows.length ? String(rows.length) : undefined;
     return rows.map(row => row.name);
   }
@@ -74,6 +73,10 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
     }
     if (next) entries[index] = next;
     else entries.splice(index, 1);
+    await this.save(entries);
+  }
+
+  private async save(entries: Entry[]): Promise<void> {
     if (this.keys) {
       if (entries.length) await this.ctx.secrets.store(this.id, JSON.stringify(entries));
       else await this.ctx.secrets.delete(this.id);
@@ -94,7 +97,7 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
       validateInput: raw => {
         const text = raw.trim();
         if (!oneLine(raw)) return "Enter one non-empty line.";
-        if (this.keys && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(text)) return "Use letters, numbers and underscores. Start with a letter or underscore.";
+        if (this.keys && !keyName.test(text)) return "Use letters, numbers and underscores. Start with a letter or underscore.";
         if (old !== text && entries.some(e => e.name === text)) return "That entry is already saved.";
         return undefined;
       },
@@ -120,21 +123,82 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
     if (answer === "Delete") await this.update(name);
   }
 
-  async copy(clicked?: string): Promise<void> {
-    const selected = this.view.selection;
-    const names = new Set(clicked && !selected.includes(clicked) ? [clicked] : selected);
-    if (!names.size) {
-      vscode.window.setStatusBarMessage("Select one or more entries to copy.", 3000);
+  private count(n: number): string {
+    return n + (this.keys ? " API key" : " requirement") + (n === 1 ? "" : "s");
+  }
+
+  async paste(): Promise<void> {
+    const text = await vscode.env.clipboard.readText();
+    const saved = new Set((await this.read()).map(e => e.name));
+    const batch = parsePersonalLines(text, this.keys, saved);
+    if ("error" in batch) {
+      await vscode.window.showWarningMessage(batch.error + " Nothing was added.");
       return;
     }
+    if (!batch.entries.length) {
+      const format = this.keys ? "NAME=value" : "package or package==version";
+      await vscode.window.showInformationMessage(batch.skipped
+        ? "All entries are already saved. Use Edit to change them."
+        : "Copy one or more lines first, one " + format + " per line.");
+      return;
+    }
+
+    // Only labels cross into Quick Pick. Keep values in the extension host.
+    const picked = await vscode.window.showQuickPick(batch.entries.map(e => ({ label: e.name, picked: true })), {
+      title: (this.keys ? "Add API Keys" : "Add Requirements") + (batch.skipped ? " · " + batch.skipped + (batch.skipped === 1 ? " duplicate skipped" : " duplicates skipped") : ""),
+      placeHolder: this.keys ? "Values hidden. Press Enter to save checked keys in SecretStorage." : "Press Enter to save checked packages in Dock.",
+      canPickMany: true,
+    });
+    if (!picked?.length) return;
+
+    const selected = new Set(picked.map(p => p.label));
+    const current = await this.read();
+    const existing = new Set(current.map(e => e.name));
+    const added = batch.entries.filter(e => selected.has(e.name) && !existing.has(e.name));
+    if (added.length) await this.save([...current, ...added]);
+    const skipped = selected.size - added.length;
+    vscode.window.setStatusBarMessage("Added " + this.count(added.length) + (skipped ? " · " + skipped + " already saved" : ""), 3000);
+  }
+
+  async chooseToCopy(): Promise<void> {
+    const rows = await this.read();
+    if (!rows.length) return this.writeClipboard([]);
+    const selected = new Set(this.view.selection);
+    const picked = await vscode.window.showQuickPick(rows.map(e => ({ label: e.name, picked: selected.has(e.name) })), {
+      title: this.keys ? "Choose API Keys to Copy" : "Choose Requirements to Copy",
+      placeHolder: "Check any rows or select all. Press Enter to copy in sidebar order.",
+      canPickMany: true,
+    });
+    if (picked?.length) await this.copyNames(new Set(picked.map(p => p.label)));
+  }
+
+  async copyAll(): Promise<void> {
+    await this.writeClipboard(await this.read());
+  }
+
+  async copy(clicked?: string): Promise<void> {
+    const selected = this.view.selection;
+    const names = new Set(typeof clicked === "string" && !selected.includes(clicked) ? [clicked] : selected);
+    if (!names.size) return this.chooseToCopy();
+    await this.copyNames(names);
+  }
+
+  private async copyNames(names: Set<string>): Promise<void> {
     const rows = (await this.read()).filter(e => names.has(e.name));
     if (rows.length !== names.size) {
       this.changes.fire();
       await vscode.window.showWarningMessage("Selection changed. Select the entries again to copy.");
       return;
     }
+    await this.writeClipboard(rows);
+  }
+
+  private async writeClipboard(rows: Entry[]): Promise<void> {
+    if (!rows.length) {
+      vscode.window.setStatusBarMessage(this.keys ? "No API keys to copy." : "No requirements to copy.", 2500);
+      return;
+    }
     await vscode.env.clipboard.writeText(rows.map(e => this.keys ? e.name + "=" + e.value : e.name).join("\n"));
-    const what = this.keys ? "API key" : "requirement";
-    vscode.window.setStatusBarMessage("Copied " + rows.length + " " + what + (rows.length === 1 ? "" : "s"), 2500);
+    vscode.window.setStatusBarMessage("Copied " + this.count(rows.length), 2500);
   }
 }

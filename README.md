@@ -76,22 +76,28 @@ To reopen the same combination later, run **Dock: Create Set…** from the Comma
 
 Both lists follow you across projects. Choose **+** to add an entry, the pencil to edit it, or right-click to delete it.
 
+- **Add several** by copying a block of lines and clicking the clipboard button beside the list title. Review the checked entries and press **Enter**. Dock skips duplicates and keeps existing values.
 - **Copy one** with the icon on its row.
-- **Copy several** by selecting rows with Ctrl, ⌘, or Shift. Click the copy icon in the section header or press **Ctrl+C** (**⌘C** on macOS).
+- **Copy any combination** by holding **Ctrl** (**⌘** on macOS) and clicking individual rows, then clicking the copy button beside the list title. You can also right-click and choose which entries to copy using checkboxes.
+- **Copy all** by right-clicking a row and choosing **Copy All API Keys** or **Copy All Requirements**.
+
+Dock copies in sidebar order. Here, only the first, fifth and sixth keys will be copied.
+
+<img src="images/choose-keys.png" width="600" alt="Choose API Keys to Copy with GOOGLE_API_KEY, GROQ_API_KEY and HF_TOKEN checked and all values hidden." />
 
 ### My API Keys
 
-Enter a variable name such as `GOOGLE_API_KEY` and its value. Dock stores both in VS Code SecretStorage and masks the value in the sidebar. Copying the selection puts one `NAME=value` line per key on your clipboard, ready to paste into a local `.env` file.
+Enter a variable name such as `GOOGLE_API_KEY` and its value, or paste several `NAME=value` lines. Dock stores both in VS Code SecretStorage and masks the value in the sidebar. Copying the selection puts one `NAME=value` line per key on your clipboard, ready to paste into a local `.env` file.
 
 <img src="images/my-api-keys.png" width="360" alt="My API Keys with GOOGLE_API_KEY and OPENAI_API_KEY selected together. All three values are masked." />
 
 ### My Requirements
 
-Save a package name or a version constraint. Copy the selected lines into `requirements.txt` with the version pins intact.
+Save a package name or paste a block from `requirements.txt`. Copy the selected lines into `requirements.txt` with the version pins intact.
 
 <img src="images/my-requirements.png" width="360" alt="My Requirements with fastapi==0.115.0 and langgraph selected for copying." />
 
-You control where to paste. Neither list writes project files or installs packages. Clipboard history can retain copied secrets. Deleting a key from Dock leaves it active with its provider.
+You control where to paste. Dock leaves project files and installed packages unchanged. Clipboard history can retain copied secrets. Deleting a key from Dock leaves it active with its provider.
 
 ## Run project commands
 

@@ -64,11 +64,28 @@ Use the set’s context menu to open it in this window or a new one, change its 
 
 ## Copy personal entries
 
-**My API Keys** and **My Requirements** are available across projects. Each list has its own **+** and copy buttons.
+**My API Keys** and **My Requirements** are available across projects. Choose **+** for one entry.
 
-1. Add an environment variable name and value, or enter one package line. Variable names must begin with a letter or underscore and contain only letters, digits, or underscores. Values can include `=`. Keep each entry on one line.
-2. Select a row to copy it, or use Ctrl (⌘ on macOS) or Shift to select multiple rows. Click the copy icon in the section header. Dock copies the selected lines in display order. Use **Ctrl+C** or **⌘C** while the list has focus.
-3. Paste into the intended file and review the result. Values are copied literally. Check whether your dotenv parser needs quotes or escaping for special characters.
+### Paste several entries
+
+1. Copy one block of `NAME=value` lines or one block of package lines. In Dock, click the clipboard icon in the matching section. With a row focused, **Ctrl+V** (**⌘V** on macOS) also works.
+2. Uncheck any entries you want to omit. The API key preview shows only names. Press **Enter** to save or **Esc** to cancel.
+3. Dock appends new entries in their original order. It skips blank lines, full-line comments, identical repeats and entries already saved. If a line is invalid or a new variable has conflicting values, correct the indicated line and paste again. Nothing is saved until the batch passes validation.
+
+<img src="../images/paste-api-keys.png" width="600" alt="Reviewing six API key names before saving, with all values hidden." />
+
+Variable names start with a letter or underscore and contain only letters, numbers and underscores. An optional `export` prefix is accepted. Everything after the first `=` is literal, including spaces, quotes, `#` and further equals signs. Use one line per key. Check the quoting rules of your dotenv parser before pasting into a project.
+
+<img src="../images/paste-requirements.png" width="600" alt="Six checked requirements with version pins and extras in the Add Requirements picker." />
+
+### Copy one, several or all
+
+- **One row** — Select it and press **Ctrl+C** (**⌘C** on macOS), or use the row’s copy button.
+- **Any combination** — Click row 1, then hold **Ctrl** (**⌘** on macOS) and click rows 5 and 6. Use **Shift** for a continuous range. Press **Ctrl+C** or **⌘C**, or click the copy icon beside the section title.
+- **Checkboxes** — Right-click a row and choose **Choose API Keys to Copy…** or **Choose Requirements to Copy…**. Check the entries you want, then press **Enter**.
+- **The entire list** — Right-click any row and choose **Copy All API Keys** or **Copy All Requirements**. You can also select all with **Ctrl+A** or **⌘A** and copy.
+
+Dock copies one line per entry in sidebar order. Paste the resulting text where you need it.
 
 Use the pencil to edit an entry. When renaming a key, leave the password input empty to retain the existing value. Right-click a row to delete it and confirm in the picker. Deleting a key leaves any pasted copies and the provider credential in place.
 

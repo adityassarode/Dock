@@ -185,3 +185,17 @@ test("docs: changelog lists releases in descending semantic version order", () =
     assert.ok(versions[i - 1].localeCompare(versions[i], "en", { numeric: true }) > 0, versions.join(", "));
   }
 });
+
+test("manifest: personal lists offer paste, selection and Copy All without a second overflow menu", () => {
+  for (const id of ["dock.apiKeys", "dock.requirements"]) {
+    const header = c.menus["view/title"].filter((m: { when: string }) => m.when.startsWith("view == " + id));
+    assert.ok(header.every((m: { group: string }) => m.group.startsWith("navigation@")));
+    const context = c.menus["view/item/context"].filter((m: { when: string; group: string }) =>
+      m.when === "view == " + id && !m.group.startsWith("inline"));
+    for (const action of ["copy", "copyAll", "chooseToCopy", "paste"]) {
+      assert.ok(context.some((m: { command: string }) => m.command === id + "." + action));
+    }
+    const binding = c.keybindings.find((k: { command: string }) => k.command === id + ".paste");
+    assert.equal(binding.when, "focusedView == " + id + " && listFocus && !inputFocus");
+  }
+});

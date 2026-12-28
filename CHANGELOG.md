@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Paste multiple API keys or requirements from the clipboard. Review the checked entries before saving. Dock hides key values, skips existing entries and reports invalid line numbers without showing their contents.
+- Right-click a row to copy the entire list or choose individual entries with checkboxes. Both lists copy in sidebar order, including nonadjacent selections.
+- Added **Ctrl+V** (**⌘V** on macOS) for pasting while a personal list has focus.
+
 ## 0.3.1
 
 - Simplified the Projects toolbar to Add, Notifications, Switch Project, and **Project Actions**. The sliders menu includes Refresh, Collapse All Projects, and file creation. The **…** beside Dock controls which views are visible.

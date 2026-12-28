@@ -105,3 +105,105 @@ test("corrupt secret data cannot appear in errors or be overwritten", async () =
   await assert.rejects(keys.edit(), { message: "Dock could not read the saved API keys." });
   assert.equal(records.get("dock.apiKeys"), "sensitive text");
 });
+
+type Choice = { label: string; picked: boolean };
+
+for (const type of ["keys", "requirements"] as const) {
+  test(type + ": paste six, copy 1, 5 and 6, copy all and copy an unselected row", async () => {
+    const state = setup();
+    const list = state[type];
+    const lines = type === "keys"
+      ? ["AAA=first==", "BBB=two", "CCC=three", "DDD=four", "EEE=5#five", 'FFF="value 6"']
+      : ["fastapi==0.115.0", "langgraph", "httpx>=0.27", "pydantic", "uvicorn[standard]", 'numpy; python_version >= "3.11"'];
+    const labels = type === "keys" ? lines.map(line => line.split("=")[0]) : lines;
+    fake.env.clipboard.readText = async () => ["# sample", "", ...lines, "", lines[0]].join("\r\n");
+    fake.window.showQuickPick = async (rows: Choice[], options: { canPickMany: boolean }) => {
+      assert.equal(options.canPickMany, true);
+      assert.deepEqual(rows, labels.map(label => ({ label, picked: true })));
+      return [...rows].reverse();
+    };
+    await list.paste();
+    assert.deepEqual(await list.getChildren(), labels);
+    assert.equal(state.contexts.get((type === "keys" ? "dock.apiKeys" : "dock.requirements") + ".hasEntries"), true);
+    assert.deepEqual(state.clipboard, []);
+    if (type === "keys") {
+      assert.equal(state.ctx.globalState.get("dock.apiKeys"), undefined);
+      assert.equal(state.records.size, 1);
+    } else {
+      assert.equal(state.records.size, 0);
+    }
+    state.selection.push(labels[5], labels[0], labels[4]);
+    await list.copy();
+    await list.copyAll();
+    await list.copy(labels[2]);
+    const subset = [lines[0], lines[4], lines[5]].join("\n");
+    assert.deepEqual(state.clipboard, [subset, lines.join("\n"), lines[2]]);
+
+    state.selection.length = 0;
+    fake.window.showQuickPick = async (rows: Choice[]) => {
+      assert.deepEqual(rows, labels.map(label => ({ label, picked: false })));
+      return [rows[4], rows[5], rows[0]];
+    };
+    await list.chooseToCopy();
+    assert.equal(state.clipboard[3], subset);
+    fake.window.showQuickPick = async () => undefined;
+    await list.chooseToCopy();
+    assert.equal(state.clipboard.length, 4);
+  });
+
+  test(type + ": cancel paste, choose a subset, skip duplicates and preserve existing entries", async () => {
+    const state = setup();
+    const list = state[type];
+    const lines = type === "keys" ? ["FIRST=one", "SECOND=two", "THIRD=three"] : ["one", "two", "three"];
+    fake.env.clipboard.readText = async () => lines.join("\n");
+    fake.window.showQuickPick = async () => undefined;
+    await list.paste();
+    await list.copyAll();
+    assert.deepEqual(state.clipboard, []);
+    assert.deepEqual(await list.getChildren(), []);
+    fake.window.showQuickPick = async (rows: Choice[]) => [rows[0], rows[2]];
+    await list.paste();
+    await list.copyAll();
+    assert.deepEqual(state.clipboard, [[lines[0], lines[2]].join("\n")]);
+    fake.env.clipboard.readText = async () => [type === "keys" ? "FIRST=changed" : "one", ...lines.slice(1)].join("\n");
+    fake.window.showQuickPick = async (rows: Choice[]) => {
+      assert.deepEqual(rows.map(row => row.label), [type === "keys" ? "SECOND" : "two"]);
+      return rows;
+    };
+    await list.paste();
+    await list.copyAll();
+    assert.equal(state.clipboard[1], [lines[0], lines[2], lines[1]].join("\n"));
+  });
+}
+
+test("bad lines and conflicting pasted keys are rejected before preview without exposing values", async () => {
+  const { keys, requirements, records } = setup();
+  const warnings: string[] = [];
+  fake.window.showWarningMessage = async (message: string) => { warnings.push(message); };
+  fake.window.showQuickPick = () => assert.fail("invalid data must not reach the picker");
+  for (const line of ["BAD KEY=private", "bad-private", "VAR=", "VAR=private2", "OTHER=private\0"]) {
+    fake.env.clipboard.readText = async () => "VAR=private\n" + line;
+    await keys.paste();
+  }
+  fake.env.clipboard.readText = async () => "fastapi==0.115.0\nexport VAR=private";
+  await requirements.paste();
+  assert.equal(warnings.length, 6);
+  assert.ok(warnings.every(message => message.includes("Line 2") && !message.includes("private")));
+  assert.equal(records.size, 0);
+  assert.deepEqual(await requirements.getChildren(), []);
+});
+
+test("paste rechecks names after review and copy rejects stale selections", async () => {
+  const { keys, records, clipboard, selection } = setup();
+  fake.env.clipboard.readText = async () => "export ONE=pasted\rTWO=value==";
+  fake.window.showQuickPick = async (rows: Choice[]) => {
+    records.set("dock.apiKeys", JSON.stringify([{ name: "ONE", value: "from-another-window" }]));
+    return rows;
+  };
+  await keys.paste();
+  await keys.copyAll();
+  selection.push("TWO", "MISSING");
+  fake.window.showWarningMessage = async () => undefined;
+  await keys.copy();
+  assert.deepEqual(clipboard, ["ONE=from-another-window\nTWO=value=="]);
+});

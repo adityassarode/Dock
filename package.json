@@ -2,7 +2,7 @@
   "name": "dock",
   "displayName": "Dock – Project Manager & Switcher",
   "description": "Browse files across repositories without switching windows. Find projects by name or note, open related folders together, and run saved commands.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "adityassarode",
   "author": {
     "name": "Aditya Sarode"
@@ -91,11 +91,11 @@
       },
       {
         "view": "dock.apiKeys",
-        "contents": "[Add an API key](command:dock.apiKeys.add) to copy it as NAME=value."
+        "contents": "[Add an API key](command:dock.apiKeys.add) or [paste several](command:dock.apiKeys.paste) as NAME=value lines."
       },
       {
         "view": "dock.requirements",
-        "contents": "[Add a package](command:dock.requirements.add) to reuse it across projects."
+        "contents": "[Add a package](command:dock.requirements.add) or [paste several](command:dock.requirements.paste) from requirements.txt."
       }
     ],
     "commands": [
@@ -470,6 +470,23 @@
         "category": "Dock"
       },
       {
+        "command": "dock.apiKeys.paste",
+        "title": "Paste API Keys from Clipboard…",
+        "icon": "$(clippy)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.apiKeys.chooseToCopy",
+        "title": "Choose API Keys to Copy…",
+        "icon": "$(checklist)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.apiKeys.copyAll",
+        "title": "Copy All API Keys",
+        "category": "Dock"
+      },
+      {
         "command": "dock.apiKeys.copy",
         "title": "Copy Selected API Keys",
         "icon": "$(copy)",
@@ -491,6 +508,23 @@
         "command": "dock.requirements.add",
         "title": "Add Requirement…",
         "icon": "$(add)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.paste",
+        "title": "Paste Requirements from Clipboard…",
+        "icon": "$(clippy)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.chooseToCopy",
+        "title": "Choose Requirements to Copy…",
+        "icon": "$(checklist)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.copyAll",
+        "title": "Copy All Requirements",
         "category": "Dock"
       },
       {
@@ -760,9 +794,19 @@
           "group": "navigation@1"
         },
         {
+          "command": "dock.apiKeys.paste",
+          "when": "view == dock.apiKeys",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dock.apiKeys.chooseToCopy",
+          "when": "view == dock.apiKeys && dock.apiKeys.hasEntries && !dock.apiKeys.hasSelection",
+          "group": "navigation@3"
+        },
+        {
           "command": "dock.apiKeys.copy",
           "when": "view == dock.apiKeys && dock.apiKeys.hasSelection",
-          "group": "navigation@2"
+          "group": "navigation@3"
         },
         {
           "command": "dock.requirements.add",
@@ -770,9 +814,19 @@
           "group": "navigation@1"
         },
         {
+          "command": "dock.requirements.paste",
+          "when": "view == dock.requirements",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dock.requirements.chooseToCopy",
+          "when": "view == dock.requirements && dock.requirements.hasEntries && !dock.requirements.hasSelection",
+          "group": "navigation@3"
+        },
+        {
           "command": "dock.requirements.copy",
           "when": "view == dock.requirements && dock.requirements.hasSelection",
-          "group": "navigation@2"
+          "group": "navigation@3"
         }
       ],
       "view/item/context": [
@@ -1112,6 +1166,26 @@
           "group": "inline@2"
         },
         {
+          "command": "dock.apiKeys.copy",
+          "when": "view == dock.apiKeys",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "dock.apiKeys.chooseToCopy",
+          "when": "view == dock.apiKeys",
+          "group": "1_copy@2"
+        },
+        {
+          "command": "dock.apiKeys.copyAll",
+          "when": "view == dock.apiKeys",
+          "group": "1_copy@3"
+        },
+        {
+          "command": "dock.apiKeys.paste",
+          "when": "view == dock.apiKeys",
+          "group": "2_modify@1"
+        },
+        {
           "command": "dock.apiKeys.delete",
           "when": "view == dock.apiKeys",
           "group": "3_remove"
@@ -1125,6 +1199,26 @@
           "command": "dock.requirements.edit",
           "when": "view == dock.requirements",
           "group": "inline@2"
+        },
+        {
+          "command": "dock.requirements.copy",
+          "when": "view == dock.requirements",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "dock.requirements.chooseToCopy",
+          "when": "view == dock.requirements",
+          "group": "1_copy@2"
+        },
+        {
+          "command": "dock.requirements.copyAll",
+          "when": "view == dock.requirements",
+          "group": "1_copy@3"
+        },
+        {
+          "command": "dock.requirements.paste",
+          "when": "view == dock.requirements",
+          "group": "2_modify@1"
         },
         {
           "command": "dock.requirements.delete",
@@ -1249,6 +1343,18 @@
         "command": "dock.requirements.copy",
         "key": "ctrl+c",
         "mac": "cmd+c",
+        "when": "focusedView == dock.requirements && listFocus && !inputFocus"
+      },
+      {
+        "command": "dock.apiKeys.paste",
+        "key": "ctrl+v",
+        "mac": "cmd+v",
+        "when": "focusedView == dock.apiKeys && listFocus && !inputFocus"
+      },
+      {
+        "command": "dock.requirements.paste",
+        "key": "ctrl+v",
+        "mac": "cmd+v",
         "when": "focusedView == dock.requirements && listFocus && !inputFocus"
       }
     ],

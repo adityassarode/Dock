@@ -154,11 +154,17 @@ export function activate(ctx: vscode.ExtensionContext): void {
   // ---------- personal lists ----------
   const apiKeys = new PersonalList(ctx, "dock.apiKeys");
   reg("dock.apiKeys.add", () => apiKeys.edit());
+  reg("dock.apiKeys.paste", () => apiKeys.paste());
+  reg("dock.apiKeys.copyAll", () => apiKeys.copyAll());
+  reg("dock.apiKeys.chooseToCopy", () => apiKeys.chooseToCopy());
   reg("dock.apiKeys.copy", (name?: string) => apiKeys.copy(name));
   reg("dock.apiKeys.edit", (name: string) => apiKeys.edit(name));
   reg("dock.apiKeys.delete", (name: string) => apiKeys.remove(name));
   const requirements = new PersonalList(ctx, "dock.requirements");
   reg("dock.requirements.add", () => requirements.edit());
+  reg("dock.requirements.paste", () => requirements.paste());
+  reg("dock.requirements.copyAll", () => requirements.copyAll());
+  reg("dock.requirements.chooseToCopy", () => requirements.chooseToCopy());
   reg("dock.requirements.copy", (name?: string) => requirements.copy(name));
   reg("dock.requirements.edit", (name: string) => requirements.edit(name));
   reg("dock.requirements.delete", (name: string) => requirements.remove(name));
