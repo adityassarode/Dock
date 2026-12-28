@@ -11,6 +11,7 @@ esbuild.mjs
 package-lock.json
 .gitignore
 images/**
+docs/**
 CHANGELOG.old.md
 media/icon.svg
 CONTRIBUTING.md

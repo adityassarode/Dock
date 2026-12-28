@@ -1,0 +1,122 @@
+# Dock user guide
+
+[Back to Dock](../README.md) · [Screen recording](../images/walkthrough.mp4) · [Shortcuts and settings](#shortcuts-and-settings) · [Troubleshooting](#troubleshooting)
+
+Open the Command Palette with **Ctrl+Shift+P** on Windows or Linux, or **⇧⌘P** on macOS. Type `Dock:` to list commands. **Dock: Take the Tour** starts the walkthrough inside VS Code.
+
+## Build your library
+
+| Starting point | Action |
+| --- | --- |
+| A folder or file in Explorer | Right-click it and choose **Add to Dock**. |
+| Several repositories on disk | Run **Find My Projects…**, review the results, and add the selected projects. |
+| A Git remote | Use **Add from Git URL…** to clone it and add the local copy. |
+| An existing Project Manager library | Run **Import from Project Manager…**. |
+| A directory where you regularly create projects | Use **Watch a Folder for New Projects…** to register it and scan it immediately. |
+
+**Find My Projects** looks near existing projects, in your Dock locations, and in common directories. Use **Scan another folder…** to search elsewhere. Expand **Already in Dock** and **Where Dock looked** to check what it found and which locations it scanned.
+
+![Find Projects lists three new projects with their paths and the files that identify them.](../images/find-projects.png)
+
+Use **Find My Projects** when you want to review additions. Watched roots can add projects automatically at startup. Disable `dock.autoDiscover` to stop those automatic additions.
+
+## Read the sidebar
+
+The upper list contains the projects and individual files you’ve saved. A blue folder marks a project. A green dot means the project is active. An amber dot takes priority when Git reports work or a risk that needs attention. Icons inside a project follow your Explorer file icon theme.
+
+![Atlas API expanded in the dark theme. Orbit Web and Team docs appear alongside it in Open Folders.](../images/library-dark.png)
+
+- **Pins** keep projects and individual files near the top. A star on the right marks a pinned entry.
+- **Groups** organize the list. Right-click a project and choose **Move to Group…**. Pinned projects stay above their groups.
+- **Sets** save combinations of projects to open together. One project can belong to several sets.
+- **Open Folders** appears when the current workspace has multiple folders. The first one is marked **Primary**. Reorder folders or choose **Make Primary Folder** to change which comes first. Some tools use that folder as their default working directory.
+
+### Follow the recording
+
+The example starts in `Orbit Web/src/search.ts`. To check the server’s parameter names, expand **Atlas API → src** and open **routes.py**. Both tabs stay available in the same window.
+
+To work on both projects longer, choose **Set Note…** on Atlas API and enter *Check pagination on the search endpoint*. Open the switcher and type `pagination`. Choose **+** beside the match to add Atlas API to the current workspace. **Enter** opens the selected project in this window instead. The other buttons open a new window or a terminal.
+
+The switcher searches names and displayed details. A saved note replaces the folder path in the detail line. If a path search misses a project, try its name or a word from the note.
+
+## Open related projects together
+
+Run **Create Set…**, select the projects, and name the set, for example *Local stack*. Run **Open Set…** to open the available local folders in a multi-root workspace. Dock writes a workspace file in its own storage. Missing and remote folders are skipped.
+
+Use the set’s context menu to open it in this window or a new one, change its members, rename it, or delete it. Deleting a set leaves the projects on disk.
+
+## Run project commands
+
+1. Right-click the project and choose **Edit Commands…**. Save commands that work in that directory, for example `npm run dev` and `npm test`.
+2. Use **Run Command…** for one command. Use **Start Project** for your usual selection. If no startup commands are configured yet, Dock asks which ones to remember.
+3. Check each command before enabling it, especially after importing a list. Future starts can run saved commands immediately. Each startup command gets its own terminal.
+4. **Stop Project** closes terminals started for that project. A process that detached from its terminal may keep running.
+
+For Python projects, use **Set Python Environment…** to change the environment. Turn off `dock.terminal.activateEnvironment` if your shell already handles activation.
+
+## Files and disk space
+
+**Create New File** and **Create New Folder** use the folder you right-click. The corresponding buttons in the view header use your Dock location, initially `Documents/Dock`. Run **Manage Workspace Locations…** to change it. Type `docs/notes.md` to create intermediate folders as needed.
+
+| Action | Effect |
+| --- | --- |
+| **Remove from Dock** | Removes a saved entry. The original remains on disk. |
+| **Remove from Workspace** | Removes a folder from the open workspace. It stays in your library. |
+| Drag a file to another folder | Moves the actual file on disk. |
+| **Move to Trash** | Removes the selected filesystem item. |
+| **Speed Up VS Code…** | Updates workspace folder settings to exclude selected directories from search and file watching. |
+| **Free Up Space…** | Lists potentially rebuildable folders by size. Review every selection before continuing. Older projects may be preselected. **Delete Forever** is permanent. |
+
+## Git checks and privacy
+
+**Show Notifications** groups findings by priority. Available actions depend on the finding. A suggested ignore fix adds lines to `.gitignore` and asks Git to verify the result. A file already tracked by Git stays tracked. If a credential has leaked, rotate it with its provider before cleaning up the repository.
+
+**Check for Secrets** looks for recognized credentials and large files in a local project. Scans can miss secrets. Inspect staged changes before committing. Use **Clear Secret Check Results** to clear findings and **Show Hidden Notifications Again** to restore dismissed alerts.
+
+Dock stores its library in VS Code extension storage. **Export Projects…** writes a JSON file containing project and file entries, including paths, notes, and saved commands. It excludes sets and file contents. **Import Projects…** adds entries whose paths are new to the library. Copy or clone the repositories separately when moving machines.
+
+Dock sends no usage telemetry. Actions such as cloning repositories, opening external links, and running your own commands can make network requests. Keep credentials out of notes and saved commands.
+
+## Shortcuts and settings
+
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Open the switcher from anywhere | Ctrl+Alt+O | ⌘⌥O |
+| Open the selected project here | Shift+Enter | ⇧Enter |
+| Open the selected project in a new window | Ctrl+Enter | ⌘Enter |
+| Rename a nested file or folder | F2 | F2 |
+| Move a nested file or folder to Trash | Delete | ⌘Backspace |
+
+The last four shortcuts apply when the project tree has focus. In Settings, search for `@ext:adityassarode.dock`.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `dock.clickBehavior` | `expand` | Expand a project, open it here, or open a new window |
+| `dock.reuseEmptyWindow` | `true` | Reuse the current window if it has no open folder |
+| `dock.sortBy` | `manual` | Manual, recent, or alphabetical order |
+| `dock.files.hide` | Five names | Hide entries such as `.git` and `node_modules` in Dock |
+| `dock.files.confirmMove` | `true` | Confirm file moves |
+| `dock.watchedRoots` | `[]` | Directories to scan for projects |
+| `dock.autoDiscover` | `true` | Add new projects from watched roots at startup |
+| `dock.scanDepth` | `3` | Directory scan depth |
+| `dock.attention.enabled` | `true` | Background project checks |
+| `dock.safety.autoCheck` | `true` | Run a secret check on the current project |
+| `dock.safety.showInProblemsPanel` | `true` | Show findings in Problems |
+| `dock.safety.largeFileMB` | `50` | Large-file warning threshold in MB |
+| `dock.cleanup.daysUnused` | `60` | Preselection in Free Up Space |
+| `dock.terminal.activateEnvironment` | `true` | Python environment activation |
+| `dock.showStatusBar` | `true` | Show the current project in the status bar |
+| `dock.storage.defaultLocation` | Empty | Use Documents/Dock until a location is chosen |
+| `dock.storage.additionalLocations` | `[]` | Extra destinations for new files and folders |
+
+## Troubleshooting
+
+**Why did clicking a project replace my window?** Set `dock.clickBehavior` to `expand` to browse on click. Use **Open in This Window** when you want to switch.
+
+**Why did Open in New Window reuse this window?** Set `dock.reuseEmptyWindow` to `false` if you also want a separate window when the current one has no folder open.
+
+**Why is a folder missing?** Choose **Find Folder Again…** if you moved a project. For a hidden directory inside a project, check `dock.files.hide` and run **Refresh**.
+
+**Why are there no Git findings?** The project needs a local Git repository and Git must be available to the extension host. Check `dock.attention.enabled`, then run **Refresh**. Git inspection and secret scanning require local folders.
+
+For more help, run **Show Dock Log** or **Report a Problem**. Remove private paths and credentials before sharing a [bug report](https://github.com/adityassarode/Dock/issues).

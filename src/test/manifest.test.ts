@@ -141,9 +141,27 @@ test("packaging: every file the extension needs at run time is NOT excluded by .
   for (const f of ["src/extension.ts", "node_modules/typescript/package.json", "test-webview/draw.test.mjs", "scripts/run-tests.mjs", "out/test/core.test.js"]) assert.equal(ignored(f, patterns), true, `${f} should NOT be packaged`);
 });
 
-test("README: no relative image links (they break on the Marketplace) and no retired dynamic badges", () => {
-  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
-  for (const m of readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) assert.match(m[1], /^https:\/\//, `image ${m[1]} must be an absolute https URL`);
-  for (const m of readme.matchAll(/<img[^>]+src=["']([^"']+)/g)) assert.match(m[1], /^https:\/\//, `<img src="${m[1]}"> must be an absolute https URL`);
-  assert.ok(!/img\.shields\.io\/visual-studio-marketplace/.test(readme), "shields.io retired its Visual Studio Marketplace badges");
+test("docs: linked files exist and vsce can resolve local media over HTTPS", () => {
+  // vsce rewrites relative Markdown links using the GitHub repository during packaging.
+  assert.match(pkg.repository.url, /^https:\/\/github\.com\//);
+  for (const file of ["README.md", "docs/guide.md"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /img\.shields\.io\/visual-studio-marketplace/);
+    for (const [, image, label, url] of source.matchAll(/(!?)\[([^\]]*)\]\(([^)\s]+)\)/g)) {
+      if (image) {
+        assert.ok(label.trim(), `missing alt text for ${url}`);
+        assert.doesNotMatch(url, /\.svg($|[?#])/i);
+      }
+      if (url.startsWith("https://") || url.startsWith("#")) continue;
+      const target = path.resolve(root, path.dirname(file), url.split("#")[0]);
+      assert.ok(target.startsWith(root + path.sep) && fs.statSync(target).isFile(), `${file}: ${url}`);
+    }
+    for (const m of source.matchAll(/<img[^>]+src=["']([^"']+)/g)) assert.match(m[1], /^https:\/\//);
+  }
+});
+
+test("docs: every setting in the user guide is available in this version", () => {
+  const guide = fs.readFileSync(path.join(root, "docs/guide.md"), "utf8");
+  const settings = new Set(guide.match(/dock\.[\w.]+/g));
+  assert.deepEqual(settings, new Set(Object.keys(c.configuration.properties)));
 });
