@@ -59,13 +59,23 @@
       "dock": [
         {
           "id": "dock.projects",
-          "name": "Dock",
+          "name": "Projects",
           "initialSize": 4
         },
         {
           "id": "dock.workspace",
           "name": "Open Folders",
           "when": "workspaceFolderCount > 1",
+          "initialSize": 1
+        },
+        {
+          "id": "dock.apiKeys",
+          "name": "My API Keys",
+          "initialSize": 1
+        },
+        {
+          "id": "dock.requirements",
+          "name": "My Requirements",
           "initialSize": 1
         }
       ]
@@ -78,6 +88,14 @@
       {
         "view": "dock.workspace",
         "contents": "No folders are open in this window.\n[Add Folder](command:dock.workspace.addFolder)"
+      },
+      {
+        "view": "dock.apiKeys",
+        "contents": "[Add API Key](command:dock.apiKeys.add)"
+      },
+      {
+        "view": "dock.requirements",
+        "contents": "[Add Requirement](command:dock.requirements.add)"
       }
     ],
     "commands": [
@@ -444,6 +462,54 @@
         "command": "dock.file.unpin",
         "title": "Unpin",
         "icon": "$(pinned)"
+      },
+      {
+        "command": "dock.apiKeys.add",
+        "title": "Add API Key…",
+        "icon": "$(add)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.apiKeys.copy",
+        "title": "Copy Selected API Keys",
+        "icon": "$(copy)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.apiKeys.edit",
+        "title": "Edit API Key…",
+        "icon": "$(edit)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.apiKeys.delete",
+        "title": "Delete API Key…",
+        "icon": "$(trash)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.add",
+        "title": "Add Requirement…",
+        "icon": "$(add)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.copy",
+        "title": "Copy Selected Requirements",
+        "icon": "$(copy)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.edit",
+        "title": "Edit Requirement…",
+        "icon": "$(edit)",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.requirements.delete",
+        "title": "Delete Requirement…",
+        "icon": "$(trash)",
+        "category": "Dock"
       }
     ],
     "menus": {
@@ -607,6 +673,30 @@
         {
           "command": "dock.workspace.reveal",
           "when": "false"
+        },
+        {
+          "command": "dock.apiKeys.copy",
+          "when": "false"
+        },
+        {
+          "command": "dock.apiKeys.edit",
+          "when": "false"
+        },
+        {
+          "command": "dock.apiKeys.delete",
+          "when": "false"
+        },
+        {
+          "command": "dock.requirements.copy",
+          "when": "false"
+        },
+        {
+          "command": "dock.requirements.edit",
+          "when": "false"
+        },
+        {
+          "command": "dock.requirements.delete",
+          "when": "false"
         }
       ],
       "explorer/context": [
@@ -738,6 +828,26 @@
           "command": "dock.locations",
           "when": "view == dock.projects",
           "group": "2_tools@3"
+        },
+        {
+          "command": "dock.apiKeys.add",
+          "when": "view == dock.apiKeys",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dock.apiKeys.copy",
+          "when": "view == dock.apiKeys",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dock.requirements.add",
+          "when": "view == dock.requirements",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dock.requirements.copy",
+          "when": "view == dock.requirements",
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [
@@ -1075,6 +1185,36 @@
           "command": "dock.file.unpin",
           "when": "view == dock.projects && viewItem =~ /^dockFileItem\\.pinned/",
           "group": "4_organize@1"
+        },
+        {
+          "command": "dock.apiKeys.copy",
+          "when": "view == dock.apiKeys",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.apiKeys.edit",
+          "when": "view == dock.apiKeys",
+          "group": "inline@2"
+        },
+        {
+          "command": "dock.apiKeys.delete",
+          "when": "view == dock.apiKeys",
+          "group": "3_remove"
+        },
+        {
+          "command": "dock.requirements.copy",
+          "when": "view == dock.requirements",
+          "group": "inline@1"
+        },
+        {
+          "command": "dock.requirements.edit",
+          "when": "view == dock.requirements",
+          "group": "inline@2"
+        },
+        {
+          "command": "dock.requirements.delete",
+          "when": "view == dock.requirements",
+          "group": "3_remove"
         }
       ]
     },
@@ -1105,6 +1245,18 @@
         "key": "delete",
         "mac": "cmd+backspace",
         "when": "focusedView == dock.projects"
+      },
+      {
+        "command": "dock.apiKeys.copy",
+        "key": "ctrl+c",
+        "mac": "cmd+c",
+        "when": "focusedView == dock.apiKeys && listFocus && !inputFocus"
+      },
+      {
+        "command": "dock.requirements.copy",
+        "key": "ctrl+c",
+        "mac": "cmd+c",
+        "when": "focusedView == dock.requirements && listFocus && !inputFocus"
       }
     ],
     "walkthroughs": [

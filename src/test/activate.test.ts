@@ -139,13 +139,13 @@ test("activate(): starts without a crash, and registers exactly the commands pac
     const mem = new Map<string, unknown>();
     const state = { get: (k: string, d?: unknown) => (mem.has(k) ? mem.get(k) : d), update: async (k: string, v: unknown) => void mem.set(k, v), keys: () => [...mem.keys()], setKeysForSync() { /* nothing */ } };
     const storage = fs.mkdtempSync(path.join(os.tmpdir(), "dock-act-"));
-    const ctx = { subscriptions: [] as unknown[], globalState: state, workspaceState: state, extensionUri: FakeUri.file(root), globalStorageUri: FakeUri.file(storage), storageUri: undefined, extensionPath: root, extension: { packageJSON: pkg, id: "adityassarode.dock" }, asAbsolutePath: (p: string) => path.join(root, p) };
+    const ctx = { secrets: { onDidChange: () => disposable }, subscriptions: [] as unknown[], globalState: state, workspaceState: state, extensionUri: FakeUri.file(root), globalStorageUri: FakeUri.file(storage), storageUri: undefined, extensionPath: root, extension: { packageJSON: pkg, id: "adityassarode.dock" }, asAbsolutePath: (p: string) => path.join(root, p) };
     await ext.activate(ctx);
 
     const declared: string[] = pkg.contributes.commands.map((c: { command: string }) => c.command).sort();
     assert.deepEqual([...registered.keys()].sort(), declared, "registered commands equal declared commands");
     for (const [id, fn] of registered) assert.equal(typeof fn, "function", id);
-    assert.ok(treeViews.includes("dock.projects"), "the Dock list is created");
+    assert.deepEqual(treeViews.sort(), pkg.contributes.views.dock.map((v: { id: string }) => v.id).sort());
     assert.ok(ctx.subscriptions.length > 20, "disposables are tracked so deactivate cleans up");
   } finally {
     (Module as unknown as { _load: unknown })._load = real;

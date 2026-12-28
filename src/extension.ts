@@ -9,6 +9,7 @@ import { RefreshController } from "./refresh";
 import { createIconProvider } from "./icons";
 import { log } from "./log";
 import { NotificationService } from "./notifications";
+import { PersonalList } from "./personal";
 import { Ops } from "./ops";
 import { Node, ProjectDecorations, ProjectsTree, SetNode } from "./projectsTree";
 import { SafetyDiagnostics } from "./safetyView";
@@ -146,6 +147,18 @@ export function activate(ctx: vscode.ExtensionContext): void {
   };
   const projectOf = (arg?: unknown): DockProject | undefined => projectsOf(arg)[0];
   const dockFileOf = (arg?: unknown): DockFile | undefined => (arg as { file?: DockFile } | undefined)?.file ?? tree.selectedDockFiles()[0];
+
+  // ---------- personal lists ----------
+  const apiKeys = new PersonalList(ctx, "dock.apiKeys");
+  reg("dock.apiKeys.add", () => apiKeys.edit());
+  reg("dock.apiKeys.copy", (name?: string) => apiKeys.copy(name));
+  reg("dock.apiKeys.edit", (name: string) => apiKeys.edit(name));
+  reg("dock.apiKeys.delete", (name: string) => apiKeys.remove(name));
+  const requirements = new PersonalList(ctx, "dock.requirements");
+  reg("dock.requirements.add", () => requirements.edit());
+  reg("dock.requirements.copy", (name?: string) => requirements.copy(name));
+  reg("dock.requirements.edit", (name: string) => requirements.edit(name));
+  reg("dock.requirements.delete", (name: string) => requirements.remove(name));
 
   // ---------- adding ----------
   reg("dock.add", () => ops.addMenu());

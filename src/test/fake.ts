@@ -34,6 +34,7 @@ class DataTransferItem { constructor(public value: unknown) {} }
 export type Folder = { uri: Uri; name: string; index: number };
 export const calls: Array<{ start: number; del: number; add: Array<{ uri: Uri; name?: string }> }> = [];
 export const fake: any = {
+  env: { clipboard: { writeText: async () => undefined } },
   Uri, EventEmitter, TreeItem, ThemeColor, MarkdownString, DataTransferItem,
   TreeItemCollapsibleState: { None: 0, Collapsed: 1, Expanded: 2 },
   settings: {} as Record<string, unknown>,

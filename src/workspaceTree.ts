@@ -9,7 +9,9 @@ export class WsNode extends vscode.TreeItem {
     this.id = folder.uri.toString();
     this.contextValue = index === 0 ? "dockWsPrimary" : "dockWsFolder";
     this.description = index === 0 ? "Primary" : undefined;
-    this.iconPath = new vscode.ThemeIcon(index === 0 ? "star-full" : "folder");
+    this.iconPath = index === 0
+      ? new vscode.ThemeIcon("star-full", new vscode.ThemeColor("charts.yellow"))
+      : new vscode.ThemeIcon("folder", new vscode.ThemeColor("charts.blue"));
     this.resourceUri = undefined;
     this.tooltip = new vscode.MarkdownString(
       `**${folder.name}**  \n${folder.uri.fsPath || folder.uri.toString()}` +
