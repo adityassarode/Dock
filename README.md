@@ -2,9 +2,9 @@
 
 **Browse another project without closing the one you’re working on.** Dock keeps your repositories, folders, and individual files in one sidebar. Open a file in your current editor, switch to another folder, or bring several projects into one workspace.
 
-[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=adityassarode.dock) · [Watch the 27-second demo](images/walkthrough.mp4) · [User guide](docs/guide.md)
+[Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=adityassarode.dock) · [User guide](docs/guide.md)
 
-![With search.ts open in the frontend, expand Atlas API, open src/routes.py, and return to the original tab.](images/browse.gif)
+![Dock in VS Code, from the welcome tour to adding projects, reviewing notifications, and finding repositories.](images/demo.gif)
 
 ## Try it with two projects
 
@@ -14,6 +14,8 @@
 
 Already have a directory full of repositories? Run **Dock: Find My Projects…** from the Command Palette and choose which ones to add. You can also right-click a folder or file in Explorer and choose **Add to Dock**.
 
+![Find Projects shows three new repositories, the files Dock recognized, and the option to add all three.](images/find-projects.png)
+
 ## Find a project by what you were doing
 
 Right-click a project, choose **Set Note…**, and write a reminder such as *Check pagination on the search endpoint*. Next time, type `pagination` in the switcher. You don’t need to remember the folder name.
@@ -22,16 +24,37 @@ Right-click a project, choose **Set Note…**, and write a reminder such as *Che
 
 ## Work across repositories
 
-| What you need | How to do it |
-| --- | --- |
-| Keep a repository handy | Right-click it and choose **Pin to Top**. Use **Move to Group…** to organize related projects. |
-| Open your frontend and API together | Run **Dock: Create Set…**, select both, and name the set. Use **Dock: Open Set…** to reopen them together. |
-| Run the same commands every morning | Choose **Start Project** and select the commands to remember. Each runs in its own terminal. |
-| Keep a checklist close by | Add a single file, such as `Release notes.md`, and find it in the sidebar or switcher. |
+Keep the frontend open while you check an API route. Expand the API project in Dock and select `routes.py`. Your frontend tab stays open beside it.
 
-**Open Folders** shows the folders in the current window when you have more than one open. Your saved library stays available above it.
+![Atlas API expanded in Dock with routes.py open beside search.ts. Open Folders lists the three folders in this window.](images/workspace.png)
 
-![The Dock sidebar lists eight projects and two sets. Open Folders shows the three folders in this workspace.](images/workspace.png)
+- **Pins** keep a project or a single file like `Release notes.md` at the top. Right-click it and choose **Pin to Top**.
+- **Groups** organize your saved projects. Choose **Move to Group…** to put related repositories together.
+- **Open Folders** lists the folders in this window when you have more than one open. The first is marked **Primary**.
+
+[See the sidebar in a dark theme](docs/guide.md#read-the-sidebar)
+
+### Open a frontend and API together
+
+Run **Dock: Create Set…**, select both projects, and name the set *Local stack*. Next time, choose **Dock: Open Set…** and select *Local stack* to open both folders in one workspace.
+
+![The set picker offers Local stack with two projects and Search services with three.](images/sets.png)
+
+### Save the commands you run every day
+
+Right-click a project and choose **Edit Commands…**. Mark the development server to run with **Start Project**. Keep tests and linting available through **Run Command…** for when you need them.
+
+![Atlas API commands with the development server marked for startup, plus separate test and lint commands.](images/commands.png)
+
+Each startup command gets its own terminal. **Stop Project** closes the terminals Dock started for that project.
+
+### Create a file in the right folder
+
+Right-click the API project and choose **Create New File**. Enter `docs/search.md` to create the file and any missing folders. Check the destination under the input before pressing **Enter**.
+
+![The New File prompt confirms that docs/search.md will be created in Atlas API.](images/create-file.png)
+
+The **Create New File** and **Create New Folder** buttons at the top of Dock use your default location, initially `Documents/Dock`. Change it with **Dock: Manage Workspace Locations…**.
 
 ## Before you commit
 
