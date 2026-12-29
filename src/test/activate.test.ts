@@ -145,6 +145,11 @@ test("activate(): starts without a crash, and registers exactly the commands pac
     await ext.activate(ctx);
 
     const declared: string[] = pkg.contributes.commands.map((c: { command: string }) => c.command).sort();
+    if (process.env.DOCK_ROOT) {
+      const source = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../package.json"), "utf8"));
+      assert.equal(pkg.version, source.version);
+      assert.deepEqual(pkg.contributes, source.contributes, "VSIX includes the current menus, views and commands");
+    }
     assert.deepEqual([...registered.keys()].sort(), declared, "registered commands equal declared commands");
     for (const [id, fn] of registered) assert.equal(typeof fn, "function", id);
     assert.deepEqual(treeViews.sort(), pkg.contributes.views.dock.map((v: { id: string }) => v.id).sort());

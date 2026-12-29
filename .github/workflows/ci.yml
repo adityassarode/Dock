@@ -22,12 +22,21 @@ jobs:
         run: xvfb-run -a npm run test:integration
       - name: Build the .vsix
         run: npx vsce package --no-dependencies
+      - name: Verify the packaged commands and webviews
+        run: |
+          version=$(node -p "require('./package.json').version")
+          unzip -q "dock-$version.vsix" -d "$RUNNER_TEMP/vsix"
+          export DOCK_ROOT="$RUNNER_TEMP/vsix/extension"
+          export DOCK_ENTRY="$DOCK_ROOT/dist/extension.js"
+          diff -r media/find "$DOCK_ROOT/media/find"
+          diff -r media/overview "$DOCK_ROOT/media/overview"
+          node --test out/test/activate.test.js
       - uses: actions/upload-artifact@v4
         with:
           name: dock-vsix
           path: "*.vsix"
 
-  # Drives the drawing page and the Find Projects page in a real browser, under the same content security policy VS Code applies.
+  # Drives Dock Overview and Find Projects in a real browser, under the same content security policy VS Code applies.
   webview:
     runs-on: ubuntu-latest
     steps:
