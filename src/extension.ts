@@ -1,3 +1,6 @@
+import { Overview } from "./overview";
+import { Runtime } from "./runtime";
+import { WorkContext } from "./workContext";
 import * as vscode from "vscode";
 import { AttentionService } from "./attention";
 import { DockFile, DockProject } from "./core/types";
@@ -151,6 +154,24 @@ export function activate(ctx: vscode.ExtensionContext): void {
   const projectOf = (arg?: unknown): DockProject | undefined => projectsOf(arg)[0];
   const dockFileOf = (arg?: unknown): DockFile | undefined => (arg as { file?: DockFile } | undefined)?.file ?? tree.selectedDockFiles()[0];
 
+  const work = new WorkContext(store, attention, ctx);
+  const runtime = new Runtime(ctx, store, terminals);
+  const overview = new Overview(ctx, store, ops, work, runtime, terminals, attention);
+  const withProject = async (arg: unknown, action: (p: DockProject) => Promise<void>) => {
+    const active = vscode.window.activeTextEditor?.document.uri;
+    const clicked = (arg as {project?: DockProject} | undefined)?.project;
+    const p = clicked ? store.byId(clicked.id) : (active && store.containing(active)) || store.current() || await ops.pickProject();
+    if (p) await action(p);
+  };
+  reg("dock.overview", () => overview.open());
+  reg("dock.pause", n => withProject(n, p => work.pause(p)));
+  reg("dock.resume", n => withProject(n, p => work.resume(p)));
+  reg("dock.changesSincePause", n => withProject(n, p => work.changes(p)));
+  reg("dock.handoff", n => withProject(n, p => work.handoff(p)));
+  reg("dock.ports", async () => { overview.open("services"); await runtime.inspect(false); });
+  reg("dock.agents", () => overview.open("agents"));
+  reg("dock.evaluations", () => overview.open("evaluations"));
+
   // ---------- personal lists ----------
   const apiKeys = new PersonalList(ctx, "dock.apiKeys");
   reg("dock.apiKeys.add", () => apiKeys.edit());
@@ -252,6 +273,11 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   // ---------- sets ----------
   const setOf = (n?: unknown): SetNode["set"] | undefined => (n as SetNode | undefined)?.set;
+  reg("dock.startSet", async (n?: unknown) => {
+    const clicked = setOf(n);
+    const set = clicked ? store.setById(clicked.id) : await ops.pickSet();
+    if (set) await runtime.startSet(set);
+  });
   reg("dock.createSet", (n?: unknown, all?: unknown) => ops.createSet(projectsOf(n, all)));
   reg("dock.openSet", async () => { const s = await ops.pickSet(); if (s) await ops.openSet(s, "newWindow"); });
   reg("dock.set.open", (n?: unknown) => { const s = setOf(n); return s && ops.openSet(s, "newWindow"); });

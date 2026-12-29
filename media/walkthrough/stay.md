@@ -1,11 +1,7 @@
-# Let the bell watch for you
+# Review notifications
 
-Click the **bell** at the top of Dock. It tells you, in plain words:
+Open the **bell** beside **Projects** to check for uncommitted edits, unpushed commits, and potential risks such as a tracked `.env` file.
 
-- keys that are written inside your code,
-- a `.env` file that git would upload,
-- work you forgot to save or push.
+Use **Project Checks → Check for Secrets** on a local project to look for credentials. Review each finding before taking action. Rotate exposed credentials with their provider.
 
-Click a line to go to the exact file and line. Click the wrench to fix it.
-
-**Also useful:** right-click a project and choose **Set Note** to remember where you stopped, or **Start Project** to run your daily commands in one click.
+To launch your saved startup commands, right-click the project and choose **Run and Configure → Start Project**.

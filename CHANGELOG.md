@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- **Find Projects** now waits for you to select folders. Search by name, path or marker file, filter by project type, sort and review selections across filters.
+- **Dock Overview** brings saved projects, next steps, services, agent sessions and evaluation reports together. Open it from Project Actions.
+- Pause a project by branch and resume at a saved file and line. Review Git changes since the pause, prepare an editable AI handoff or filter the project switcher by status.
+- **Start Set** lets you review startup commands and port warnings before launching separate terminals. Inspect listening ports and check local HTTP endpoints in trusted workspaces.
+- Follow supported agent commands in VS Code terminals with shell integration. Compare JSON evaluation reports by case ID, pass status, latency and cost.
+
 ## 0.3.3
 
 - Dock accepts spaces and tabs around `=` in pasted API keys and trims outer whitespace when you add, edit or copy a value. Quoted spaces and extra `=` characters stay intact. Previously saved keys also copy cleanly.

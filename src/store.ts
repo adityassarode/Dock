@@ -1,3 +1,4 @@
+import { Pause, pauseFor } from "./core/workflows";
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as vscode from "vscode";
@@ -39,6 +40,26 @@ export class ProjectStore {
       this.state.projects = legacy.projects.map((p) => this.blank(vscode.Uri.file(p.path), p.name, p.createdAt));
       void this.save();
     }
+  }
+
+  private pauses(id: string): Pause[] {
+    return this.ctx.globalState.get<Pause[]>("dock.pauses." + id) ?? [];
+  }
+
+  pauseFor(id: string, branch?: string): Pause | undefined {
+    return pauseFor(this.pauses(id), branch);
+  }
+
+  async savePause(id: string, entry: Pause): Promise<void> {
+    const others = this.pauses(id).filter(p => p.branch !== entry.branch);
+    await this.ctx.globalState.update("dock.pauses." + id, [entry, ...others]);
+    this.emitter.fire();
+  }
+
+  async clearPause(id: string, entry: Pause): Promise<void> {
+    const others = this.pauses(id).filter(p => p.at !== entry.at || p.branch !== entry.branch);
+    await this.ctx.globalState.update("dock.pauses." + id, others.length ? others : undefined);
+    this.emitter.fire();
   }
 
   private async save(): Promise<void> {

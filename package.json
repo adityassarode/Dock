@@ -2,7 +2,7 @@
   "name": "dock",
   "displayName": "Dock – Project Manager & Switcher",
   "description": "Browse files across repositories without switching windows. Find projects by name or note, open related folders together, and run saved commands.",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "publisher": "adityassarode",
   "author": {
     "name": "Aditya Sarode"
@@ -83,7 +83,7 @@
     "viewsWelcome": [
       {
         "view": "dock.projects",
-        "contents": "[Add a folder](command:dock.addFolder) or [find projects](command:dock.findProjects) on this computer.\n[Add the current folder](command:dock.addCurrent) · [Take the tour](command:dock.tour)"
+        "contents": "[Add a folder](command:dock.addFolder) or [find projects](command:dock.findProjects) on this computer.\n[Add the current folder](command:dock.addCurrent) · [Take the tour](command:dock.tour)\n[Open Dock Overview](command:dock.overview)"
       },
       {
         "view": "dock.workspace",
@@ -549,6 +549,51 @@
         "command": "dock.collapseProjects",
         "title": "Collapse All Projects",
         "category": "Dock"
+      },
+      {
+        "command": "dock.overview",
+        "title": "Open Dock Overview",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.pause",
+        "title": "Pause Project…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.resume",
+        "title": "Resume Project",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.changesSincePause",
+        "title": "View Changes Since Pause",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.handoff",
+        "title": "Prepare AI Handoff…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.startSet",
+        "title": "Start Set…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.ports",
+        "title": "Ports and Terminals…",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.agents",
+        "title": "Agent Sessions",
+        "category": "Dock"
+      },
+      {
+        "command": "dock.evaluations",
+        "title": "Evaluations",
+        "category": "Dock"
       }
     ],
     "menus": {
@@ -832,17 +877,17 @@
       "view/item/context": [
         {
           "command": "dock.files.newFile",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "inline@1"
         },
         {
           "command": "dock.files.newFolder",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "inline@2"
         },
         {
           "command": "dock.pin",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.missing)?$/ && !(viewItem =~ /missing$/)",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.missing|\\.paused(\\.git)?)?$/ && !(viewItem =~ /missing$/)",
           "group": "inline@3"
         },
         {
@@ -857,47 +902,27 @@
         },
         {
           "command": "dock.open",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "1_open@1"
         },
         {
           "command": "dock.openNewWindow",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "1_open@2"
         },
         {
           "command": "dock.addToWorkspace",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "1_open@3"
         },
         {
           "command": "dock.terminalHere",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "2_work@1"
         },
         {
-          "command": "dock.startProject",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "2_work@2"
-        },
-        {
-          "command": "dock.stopProject",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "2_work@3"
-        },
-        {
-          "command": "dock.runCommand",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "2_work@4"
-        },
-        {
-          "command": "dock.manageCommands",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "2_work@5"
-        },
-        {
           "command": "dock.openOnWeb",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "3_info@1"
         },
         {
@@ -907,7 +932,7 @@
         },
         {
           "command": "dock.pin",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.missing)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.missing|\\.paused(\\.git)?)?$/",
           "group": "4_organize@1"
         },
         {
@@ -916,43 +941,13 @@
           "group": "4_organize@1"
         },
         {
-          "command": "dock.setGroup",
-          "when": "view == dock.projects && viewItem =~ /^dockProject/",
-          "group": "4_organize@2"
-        },
-        {
-          "command": "dock.rename",
-          "when": "view == dock.projects && viewItem =~ /^dockProject/",
-          "group": "4_organize@3"
-        },
-        {
-          "command": "dock.createSet",
-          "when": "view == dock.projects && viewItem =~ /^dockProject/",
-          "group": "4_organize@4"
-        },
-        {
-          "command": "dock.checkSecrets",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "5_check@1"
-        },
-        {
-          "command": "dock.speedUp",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "5_check@2"
-        },
-        {
-          "command": "dock.setEnvironment",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
-          "group": "5_check@3"
-        },
-        {
           "command": "dock.files.newFile",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "6_files@1"
         },
         {
           "command": "dock.files.newFolder",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "6_files@2"
         },
         {
@@ -962,13 +957,8 @@
         },
         {
           "command": "dock.reveal",
-          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?$/",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
           "group": "7_manage@2"
-        },
-        {
-          "command": "dock.relink",
-          "when": "view == dock.projects && viewItem =~ /^dockProject/",
-          "group": "7_manage@3"
         },
         {
           "command": "dock.remove",
@@ -1224,9 +1214,65 @@
           "command": "dock.requirements.delete",
           "when": "view == dock.requirements",
           "group": "3_remove"
+        },
+        {
+          "command": "dock.pause",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
+          "group": "2_workflow@1"
+        },
+        {
+          "command": "dock.resume",
+          "when": "view == dock.projects && viewItem =~ /\\.paused(\\.git)?$/",
+          "group": "2_workflow@2"
+        },
+        {
+          "command": "dock.changesSincePause",
+          "when": "view == dock.projects && viewItem =~ /\\.paused\\.git$/",
+          "group": "2_workflow@3"
+        },
+        {
+          "command": "dock.handoff",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
+          "group": "2_workflow@4"
+        },
+        {
+          "command": "dock.startSet",
+          "when": "viewItem == dockSet",
+          "group": "1_open@3"
+        },
+        {
+          "submenu": "dock.runMenu",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
+          "group": "2_work@2"
+        },
+        {
+          "submenu": "dock.organizeMenu",
+          "when": "view == dock.projects && viewItem =~ /^dockProject/",
+          "group": "4_organize@2"
+        },
+        {
+          "submenu": "dock.toolsMenu",
+          "when": "view == dock.projects && viewItem =~ /^dockProject(\\.pinned)?(\\.paused(\\.git)?)?$/",
+          "group": "5_check@1"
         }
       ],
       "dock.projectActions": [
+        {
+          "command": "dock.overview",
+          "group": "0_overview@1"
+        },
+        {
+          "command": "dock.ports",
+          "group": "0_overview@2"
+        },
+        {
+          "command": "dock.agents",
+          "group": "0_overview@3"
+        },
+        {
+          "command": "dock.evaluations",
+          "group": "0_overview@4"
+        },
         {
           "command": "dock.refresh",
           "group": "1_view@1"
@@ -1268,6 +1314,20 @@
           "group": "3_library@5"
         },
         {
+          "submenu": "dock.setsMenu",
+          "group": "4_sets@1"
+        },
+        {
+          "submenu": "dock.libraryMenu",
+          "group": "5_manage@1"
+        },
+        {
+          "submenu": "dock.helpMenu",
+          "group": "6_help@1"
+        }
+      ],
+      "dock.setsMenu": [
+        {
           "command": "dock.createSet",
           "group": "4_sets@1"
         },
@@ -1275,6 +1335,12 @@
           "command": "dock.openSet",
           "group": "4_sets@2"
         },
+        {
+          "command": "dock.startSet",
+          "group": "4_sets@3"
+        }
+      ],
+      "dock.libraryMenu": [
         {
           "command": "dock.freeUpSpace",
           "group": "5_manage@1"
@@ -1290,7 +1356,9 @@
         {
           "command": "dock.resetDismissed",
           "group": "5_manage@4"
-        },
+        }
+      ],
+      "dock.helpMenu": [
         {
           "command": "dock.tour",
           "group": "6_help@1"
@@ -1302,6 +1370,56 @@
         {
           "command": "dock.reportProblem",
           "group": "6_help@3"
+        }
+      ],
+      "dock.runMenu": [
+        {
+          "command": "dock.startProject",
+          "group": "2_work@2"
+        },
+        {
+          "command": "dock.stopProject",
+          "group": "2_work@3"
+        },
+        {
+          "command": "dock.runCommand",
+          "group": "2_work@4"
+        },
+        {
+          "command": "dock.manageCommands",
+          "group": "2_work@5"
+        },
+        {
+          "command": "dock.setEnvironment",
+          "group": "5_check@3"
+        }
+      ],
+      "dock.organizeMenu": [
+        {
+          "command": "dock.setGroup",
+          "group": "4_organize@2"
+        },
+        {
+          "command": "dock.rename",
+          "group": "4_organize@3"
+        },
+        {
+          "command": "dock.createSet",
+          "group": "4_organize@4"
+        },
+        {
+          "command": "dock.relink",
+          "group": "7_manage@3"
+        }
+      ],
+      "dock.toolsMenu": [
+        {
+          "command": "dock.checkSecrets",
+          "group": "5_check@1"
+        },
+        {
+          "command": "dock.speedUp",
+          "group": "5_check@2"
         }
       ]
     },
@@ -1382,7 +1500,7 @@
           {
             "id": "browse",
             "title": "Browse files right inside Dock",
-            "description": "Click a project to open it up and see its files. Click a file to open it. Nothing changes on your screen until you choose.",
+            "description": "Expand a saved project to open files in your current window.",
             "media": {
               "markdown": "media/walkthrough/browse.md"
             },
@@ -1392,8 +1510,8 @@
           },
           {
             "id": "switch",
-            "title": "Switch with one keystroke",
-            "description": "Press Ctrl+Alt+O (Cmd+Alt+O on Mac). Type a few letters and press Enter.\n[Try the Switcher](command:dock.quickSwitch)",
+            "title": "Switch projects and resume work",
+            "description": "Press Ctrl+Alt+O (Cmd+Alt+O on Mac). Type a few letters and press Enter.\n[Try the Switcher](command:dock.quickSwitch)\n[Open Dock Overview](command:dock.overview)",
             "media": {
               "markdown": "media/walkthrough/switch.md"
             },
@@ -1415,8 +1533,8 @@
           },
           {
             "id": "stay",
-            "title": "Let the bell watch for you",
-            "description": "The bell tells you in plain words about keys in your code, unprotected .env files and work you forgot to save.\n[Open the Bell](command:dock.notifications)",
+            "title": "Review notifications",
+            "description": "Check Git changes, potential secrets and files that may need an ignore rule.\n[Open the Bell](command:dock.notifications)",
             "media": {
               "markdown": "media/walkthrough/stay.md"
             },
@@ -1563,6 +1681,30 @@
         "id": "dock.projectActions",
         "label": "Project Actions",
         "icon": "$(settings)"
+      },
+      {
+        "id": "dock.setsMenu",
+        "label": "Project Sets"
+      },
+      {
+        "id": "dock.libraryMenu",
+        "label": "Manage Library"
+      },
+      {
+        "id": "dock.helpMenu",
+        "label": "Help and Feedback"
+      },
+      {
+        "id": "dock.runMenu",
+        "label": "Run and Configure"
+      },
+      {
+        "id": "dock.organizeMenu",
+        "label": "Organize"
+      },
+      {
+        "id": "dock.toolsMenu",
+        "label": "Project Checks"
       }
     ]
   },

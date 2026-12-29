@@ -216,3 +216,16 @@ test("tree: pinned files sit at the top with pinned projects, and carry the righ
   assert.equal(root !== "", true);
   void kinds;
 });
+
+test("tree: resume and Git actions are available only with the required pause data", async () => {
+  const { store, tree } = await setup(["site"]);
+  const p = store.projects[0];
+  const entry = { branch: "main", step: "Paginate", at: "a" };
+  await store.savePause(p.id, entry);
+  const [paused] = await tree.getChildren();
+  assert.equal(paused.contextValue, "dockProject.paused");
+  assert.match(paused.description, /Paused/);
+  await store.savePause(p.id, { ...entry, revision: "a".repeat(40) });
+  const [committed] = await tree.getChildren();
+  assert.equal(committed.contextValue, "dockProject.paused.git");
+});

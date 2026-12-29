@@ -97,3 +97,17 @@ export function cloneRepo(url: string, target: string): Promise<{ ok: boolean; e
     );
   });
 }
+
+export async function revision(folder: string): Promise<string | undefined> {
+  const head = (await run(["rev-parse", "--verify", "HEAD"], folder, 4000, 512))?.trim();
+  return head && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head) ? head : undefined;
+}
+
+export async function changesSince(folder: string, sha: string) {
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha)) throw new Error("Invalid saved revision.");
+  const [committed, working] = await Promise.all([
+    run(["diff", "--no-ext-diff", "--no-textconv", "--name-status", sha, "HEAD", "--", "."], folder, 6000, 2000000),
+    run(["status", "--short", "--untracked-files=normal", "--", "."], folder, 6000, 2000000),
+  ]);
+  return { committed, working };
+}

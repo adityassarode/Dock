@@ -40,6 +40,8 @@ export interface ProjectInfo {
   branch?: string;
   status?: { dirty: boolean; ahead: number; behind: number };
   pending: string;
+  step?: string;
+  hasRevision?: boolean;
   current: boolean;
   click: string;
   state: FolderState;
@@ -58,8 +60,11 @@ export class ProjectNode extends vscode.TreeItem {
     this.resourceUri = vscode.Uri.parse(`dock-project:/${project.id}`);
     this.contextValue = "dockProject" + (project.pinned ? ".pinned" : "") + (project.missing ? ".missing" : "");
 
+    if (info.step && !project.missing) this.contextValue += info.hasRevision ? ".paused.git" : ".paused";
+
     const bits: string[] = [];
     if (info.current) bits.push("Active");
+    if (info.step) bits.push("Paused");
     if (info.branch) bits.push(info.branch);
     else if (project.kind && !info.current) bits.push(project.kind);
     if (info.status?.ahead) bits.push(`↑${info.status.ahead}`);
@@ -71,6 +76,7 @@ export class ProjectNode extends vscode.TreeItem {
     const md = new vscode.MarkdownString(undefined, true);
     md.appendMarkdown(`**${project.name}**${info.current ? "  ·  open in this window" : ""}\n\n`);
     md.appendText(`${displayPath(this.uri)}\n`);
+    if (info.step) md.appendText("Next step: " + info.step + "\n");
     if (project.note) md.appendMarkdown(`\n📝 ${project.note.replace(/[<>]/g, "")}\n`);
     if (project.kind) md.appendMarkdown(`\n${project.kind}  \n_from ${project.kindSource}_\n`);
     if (info.pending) md.appendMarkdown(`\n**Needs a look:** ${info.pending}. Click the bell for details.\n`);
@@ -163,7 +169,11 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
     const st = this.attention.stateOf(p);
     const current = this.store.current()?.id === p.id;
     const state: FolderState = this.attention.needsAttention(p) ? "work" : current ? "open" : "base";
-    return new ProjectNode(p, parent, { branch: st.branch, status: st.status, pending: this.attention.describe(p), current, click: cfg().get<string>("clickBehavior", "expand"), state });
+    const pause = this.store.pauseFor(p.id, st.branch);
+    return new ProjectNode(p, parent, {
+      branch: st.branch, step: pause?.step, hasRevision: !!pause?.revision, status: st.status,
+      pending: this.attention.describe(p), current, click: cfg().get<string>("clickBehavior", "expand"), state,
+    });
   }
 
   async getChildren(el?: Node): Promise<Node[]> {

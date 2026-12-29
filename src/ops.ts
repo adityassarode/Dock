@@ -1,3 +1,4 @@
+import { matchesProject, filters } from "./core/workflows";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -332,20 +333,26 @@ export class Ops {
     }
     type Item = vscode.QuickPickItem & { p?: DockProject; f?: DockFile };
     const qp = vscode.window.createQuickPick<Item>();
-    qp.placeholder = "Switch project. Type a name, folder or note.";
+    qp.placeholder = "Search names, paths, notes or next steps";
+    qp.title = "Switch Project   " + filters.join("  ");
     qp.matchOnDescription = true;
     qp.matchOnDetail = true;
     const current = this.store.current()?.id;
+    const flags = new Map<string, string[]>();
     const build = (p: DockProject): Item => {
       const st = this.attention.stateOf(p);
+      const pause = this.store.pauseFor(p.id, st.branch);
+      flags.set(p.id, [pause ? "@paused" : "", st.status?.dirty ? "@dirty" : "", st.status?.ahead ? "@unpushed" : "",
+        p.missing ? "@missing" : "", this.terminals.hasTerminal(p.id) ? "@terminal" : ""].filter(Boolean));
       const pending = this.attention.describe(p);
       const parts = [st.branch, pending ? `● ${pending}` : "", p.lastOpened ? relativeTime(p.lastOpened) : ""].filter(Boolean);
       return {
         label: `${p.pinned ? "$(pinned) " : ""}${p.name}${p.id === current ? "  (open now)" : ""}`,
         description: parts.join("  ·  "),
-        detail: p.note ? `📝 ${p.note}` : displayPath(vscode.Uri.parse(p.uri)),
+        detail: [pause?.step, p.note, displayPath(vscode.Uri.parse(p.uri)), pause?.file].filter(Boolean).join(" · "),
         p,
         buttons: [
+          ...(pause ? [{ iconPath: new vscode.ThemeIcon("history"), tooltip: "Resume Project" }] : []),
           { iconPath: new vscode.ThemeIcon("multiple-windows"), tooltip: "Open in New Window" },
           { iconPath: new vscode.ThemeIcon("terminal"), tooltip: "Open Terminal Here" },
           { iconPath: new vscode.ThemeIcon("add"), tooltip: "Add to Workspace" },
@@ -360,6 +367,11 @@ export class Ops {
       for (const f of this.store.files) items.push({ label: `$(file) ${f.name}`, description: "file", detail: displayPath(vscode.Uri.parse(f.uri)), f });
     }
     qp.items = items;
+    qp.onDidChangeValue(query => {
+      const filtered = query.toLowerCase().split(/\s+/).some(t => filters.includes(t));
+      qp.items = filtered ? items.filter(i => i.p && matchesProject(query, flags.get(i.p.id) ?? [],
+        [i.p.name, i.detail, i.description])).map(i => ({ ...i, alwaysShow: true })) : items;
+    });
     qp.onDidAccept(() => {
       const sel = qp.selectedItems[0];
       qp.hide();
@@ -369,7 +381,8 @@ export class Ops {
     qp.onDidTriggerItemButton(({ item, button }) => {
       qp.hide();
       if (!item.p) return;
-      if (button.tooltip === "Open in New Window") void this.open(item.p, "newWindow");
+      if (button.tooltip === "Resume Project") void vscode.commands.executeCommand("dock.resume", { project: item.p });
+      else if (button.tooltip === "Open in New Window") void this.open(item.p, "newWindow");
       else if (button.tooltip === "Open Terminal Here") void this.terminals.open({ cwd: vscode.Uri.parse((item.p as DockProject).uri), project: item.p });
       else void this.open(item.p, "workspace");
     });

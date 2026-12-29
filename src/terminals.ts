@@ -12,6 +12,7 @@ export interface OpenTerminalOptions {
 }
 
 export class TerminalService implements vscode.Disposable {
+  private readonly owners = new WeakMap<vscode.Terminal, string>();
   private readonly byProject = new Map<string, Set<vscode.Terminal>>();
   private readonly sub: vscode.Disposable;
 
@@ -23,6 +24,15 @@ export class TerminalService implements vscode.Disposable {
 
   dispose(): void {
     this.sub.dispose();
+  }
+
+  projectOf(terminal: vscode.Terminal): DockProject | undefined {
+    const cwd = terminal.shellIntegration?.cwd;
+    return cwd ? this.store.containing(cwd) : this.store.byId(this.owners.get(terminal) ?? "");
+  }
+
+  hasTerminal(id: string): boolean {
+    return vscode.window.terminals.some(t => this.projectOf(t)?.id === id);
   }
 
   /** How many terminals Dock started for this project are still open. */
@@ -45,6 +55,7 @@ export class TerminalService implements vscode.Disposable {
     const project = opts.project ?? this.store.containing(opts.cwd);
     const name = opts.name ?? project?.name ?? baseName(opts.cwd);
     const terminal = vscode.window.createTerminal({ name, cwd: opts.cwd });
+    if (project) this.owners.set(terminal, project.id);
     terminal.show();
 
     if (project && cfg().get<boolean>("terminal.activateEnvironment", true)) {

@@ -1,8 +1,9 @@
-# Switch with one keystroke
+# Switch projects and resume work
 
-Press **Ctrl+Alt+O** (**Cmd+Alt+O** on Mac).
+Press **Ctrl+Alt+O** (**⌘⌥O** on macOS). Type a name, path, or note and press **Enter** to open that project.
 
-Type a few letters of a project name and press **Enter**.
+With a project file active, run **Dock: Pause Project…** and enter your next step. Save your edits separately.
 
-The project you used last is at the top, so one keystroke takes you back to it.
-Each project also shows its git branch and any note you left for yourself.
+Type `@paused` in the switcher and choose the history icon to return to the saved line. Try `@dirty`, `@unpushed`, `@terminal`, or `@missing` to filter by status.
+
+Open **Dock Overview** from the sliders beside **Projects** to review pauses, inspect local services, follow terminal agents, and compare evaluation reports.

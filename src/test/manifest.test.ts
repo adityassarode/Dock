@@ -134,7 +134,7 @@ test("packaging: every file the extension needs at run time is NOT excluded by .
   const patterns = fs.readFileSync(path.join(root, ".vscodeignore"), "utf8").split(/\r?\n/);
   const need = [
     "package.json", "README.md", "CHANGELOG.md", "LICENSE", pkg.icon, pkg.main.replace(/^\.\//, ""),
-    "media/find/find.js", "media/find/find.css", "media/walkthrough/files.md", "media/dock.svg",
+    "media/find/find.js", "media/find/find.css", "media/overview/style.css", "media/overview/main.js", "media/walkthrough/files.md", "media/dock.svg",
     // the folder icons of the project rows (icons.ts builds these names): without them the rows show no icon
     ...["base", "open", "work", "base-expanded", "open-expanded", "work-expanded"].flatMap((state) => ["light", "dark"].map((theme) => `media/icons/folder-${state}-${theme}.svg`)),
   ];
@@ -198,4 +198,13 @@ test("manifest: personal lists offer paste, selection and Copy All without a sec
     const binding = c.keybindings.find((k: { command: string }) => k.command === id + ".paste");
     assert.equal(binding.when, "focusedView == " + id + " && listFocus && !inputFocus");
   }
+});
+
+test("release features remain reachable from Dock menus", () => {
+  const reachable = new Set(Object.entries(c.menus)
+    .filter(([key]) => key !== "commandPalette")
+    .flatMap(([,items]) => (items as {command?:string}[]).map(m => m.command)));
+  const features = ["findProjects","overview","pause","resume","changesSincePause","handoff","startSet","ports","agents","evaluations",
+    ...["apiKeys","requirements"].flatMap(group => ["add","paste","chooseToCopy","copyAll","edit","delete"].map(action => group+"."+action))];
+  assert.deepEqual(features.filter(name => !reachable.has("dock." + name)), []);
 });

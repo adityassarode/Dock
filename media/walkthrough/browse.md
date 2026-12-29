@@ -1,9 +1,9 @@
 # Browse files right inside Dock
 
-Click a project and it opens up to show its files, like the normal Explorer.
+Expand a project with the arrow beside its name. Select a file to open it in the current window.
 
-- Click a file to open it.
+- Right-click a folder to create a file or subfolder.
 - Drag a file onto a folder to move it.
-- Right-click for more: new file, rename, copy path and more.
+- Right-click a project and choose **Open in New Window** to open the whole folder separately.
 
-**Nothing changes on your screen** until you choose. To open the whole project, hover over it and click the **New Window** button, or right-click it.
+**Open Folders** appears when the current window contains multiple workspace folders. **Projects** lists your saved library across windows.
