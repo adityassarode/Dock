@@ -46,7 +46,13 @@ suite("Dock in a real VS Code", () => {
     await vscode.commands.executeCommand("dock.refresh");
     await vscode.commands.executeCommand("dock.notifications");
     await sleep(500);
-    await vscode.commands.executeCommand("workbench.action.closeQuickOpen");
+    const tabs = () => vscode.window.tabGroups.all.flatMap(group => group.tabs).filter(tab => tab.label === "Dock Notifications");
+    assert.strictEqual(tabs().length, 1, "bell opens the Notifications editor");
+    assert.ok(tabs()[0].input instanceof vscode.TabInputWebview);
+    await vscode.commands.executeCommand("dock.notifications.new");
+    await sleep(250);
+    assert.strictEqual(tabs().length, 1, "the unread bell reuses the same editor");
+    await vscode.window.tabGroups.close(tabs()[0]);
   });
 
   test("the Dock view can be focused and refreshed", async () => {

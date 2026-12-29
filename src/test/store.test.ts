@@ -157,6 +157,10 @@ test("store: hidden notifications are remembered until reset", async () => {
   await store.dismiss("p1|env|.env");
   assert.equal(store.isDismissed("p1|env|.env"), true);
   assert.equal(new ProjectStore(ctx).isDismissed("p1|env|.env"), true); // survives a restart
+  await store.dismiss("p2|dirty");
+  await store.restoreDismissed("p2|dirty");
+  assert.equal(new ProjectStore(ctx).isDismissed("p2|dirty"), false);
+  assert.equal(store.isDismissed("p1|env|.env"), true);
   await store.resetDismissed();
   assert.equal(store.isDismissed("p1|env|.env"), false);
 });

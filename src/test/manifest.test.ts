@@ -134,7 +134,7 @@ test("packaging: every file the extension needs at run time is NOT excluded by .
   const patterns = fs.readFileSync(path.join(root, ".vscodeignore"), "utf8").split(/\r?\n/);
   const need = [
     "package.json", "README.md", "CHANGELOG.md", "LICENSE", pkg.icon, pkg.main.replace(/^\.\//, ""),
-    "media/find/find.js", "media/find/find.css", "media/overview/style.css", "media/overview/main.js", "media/walkthrough/files.md", "media/dock.svg",
+    "media/find/find.js", "media/find/find.css", "media/notifications/main.js", "media/notifications/style.css", "media/overview/style.css", "media/overview/main.js", "media/walkthrough/files.md", "media/dock.svg",
     // the folder icons of the project rows (icons.ts builds these names): without them the rows show no icon
     ...["base", "open", "work", "base-expanded", "open-expanded", "work-expanded"].flatMap((state) => ["light", "dark"].map((theme) => `media/icons/folder-${state}-${theme}.svg`)),
   ];

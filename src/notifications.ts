@@ -1,28 +1,25 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { AttentionService } from "./attention";
-import { applyGitignoreFix, GitIssue, Severity } from "./core/gitintel";
-import { buildNotes, countNotes, Note, noteDetails, severityOf } from "./core/notes";
+import { applyGitignoreFix, GitIssue } from "./core/gitintel";
+import { buildNotes, countNotes, Note, severityOf } from "./core/notes";
 import { DockProject } from "./core/types";
 import { log } from "./log";
 import { ProjectsTree } from "./projectsTree";
 import { SafetyDiagnostics } from "./safetyView";
 import { ProjectStore } from "./store";
 import { isLocal } from "./util";
-
-type Item = vscode.QuickPickItem & { note?: Note; reset?: boolean };
-
-const ICON: Record<Severity, string> = { critical: "$(error)", high: "$(error)", medium: "$(warning)", info: "$(info)" };
-const BTN_FIX = "Fix automatically";
-const BTN_DETAILS = "View details";
-const BTN_HIDE = "Dismiss";
+import { pageHtml } from "./webviewHtml";
 
 /** The list behind the bell button. It says in plain words what is wrong, and takes you there. */
 export class NotificationService {
   /** Set by the extension after everything is created. */
   relink: (p: DockProject) => Promise<void> = async () => undefined;
 
+  recheck: (p: DockProject) => Promise<void> = async () => undefined;
+
   constructor(
+    private readonly ctx: vscode.ExtensionContext,
     private readonly store: ProjectStore,
     private readonly attention: AttentionService,
     private readonly safety: SafetyDiagnostics,
@@ -51,80 +48,148 @@ export class NotificationService {
     return countNotes(this.collect());
   }
 
-  async show(): Promise<void> {
-    if (this.store.projects.length === 0) {
-      vscode.window.showInformationMessage("Add a project to Dock first. Then the bell can tell you what needs a look.");
-      return;
+  private panel?: vscode.WebviewPanel;
+  private busy = false;
+  private message = "";
+  private resetView = false;
+  private displayed = new Map<string, Note>();
+
+  show(): void {
+    this.resetView = true;
+    if (this.panel) {
+      this.panel.reveal();
+    } else {
+      const panel = (this.panel = vscode.window.createWebviewPanel(
+        "dock.notifications",
+        "Dock Notifications",
+        vscode.ViewColumn.Active,
+        {
+          enableScripts: true,
+          localResourceRoots: [vscode.Uri.joinPath(this.ctx.extensionUri, "media", "notifications")],
+        },
+      ));
+      panel.iconPath = vscode.Uri.joinPath(this.ctx.extensionUri, "media", "icon.png");
+      const update = () => this.render();
+      const listeners = [
+        this.store.onDidChange(update),
+        this.attention.onDidChange(update),
+        this.safety.onDidChange(update),
+        panel.webview.onDidReceiveMessage((m) => void this.receive(m)),
+      ];
+      panel.onDidDispose(() => {
+        listeners.forEach((l) => l.dispose());
+        this.displayed.clear();
+        this.panel = undefined;
+      });
+      panel.webview.html = pageHtml(panel.webview, this.ctx.extensionUri, {
+        title: "Dock Notifications",
+        body: '<main id="app"></main>',
+        css: ["notifications/style.css"],
+        scripts: ["notifications/main.js"],
+      });
     }
-    await this.attention.refresh(true);
-    const qp = vscode.window.createQuickPick<Item>();
-    qp.matchOnDescription = true;
-    qp.matchOnDetail = true;
+    void this.receive({ t: "open" });
+  }
 
-    const build = (): void => {
-      const notes = this.collect();
-      const { problems, info } = countNotes(notes);
-      qp.title = problems + info === 0 ? "Dock notifications" : `Dock notifications (${problems + info})`;
-      qp.placeholder = problems + info === 0 ? "Nothing needs your attention." : "Pick one to go to it. Use the buttons to fix, read about, or hide it.";
-      const items: Item[] = [];
-      const section = (label: string, list: Note[]): void => {
-        if (!list.length) return;
-        items.push({ label: `${label} (${list.length})`, kind: vscode.QuickPickItemKind.Separator });
-        for (const n of list) {
-          const sev = severityOf(n);
-          const where = n.file ? ` · ${n.file}${n.line ? `:${n.line}` : ""}` : "";
-          const buttons: vscode.QuickInputButton[] = [];
-          if (n.fix) buttons.push({ iconPath: new vscode.ThemeIcon("wrench"), tooltip: n.fix === "relink" ? "Find it again" : BTN_FIX });
-          if (n.issue) buttons.push({ iconPath: new vscode.ThemeIcon("info"), tooltip: BTN_DETAILS });
-          if (n.level !== "ok") buttons.push({ iconPath: new vscode.ThemeIcon("close"), tooltip: BTN_HIDE });
-          const icon = n.level === "ok" ? "$(pass)" : n.severity ? ICON[sev] : n.level === "problem" ? "$(error)" : "$(info)";
-          items.push({ label: `${icon} ${n.title}`, description: `${n.projectName}${where}`, detail: n.detail, note: n, buttons });
+  private render() {
+    if (!this.panel?.visible) return;
+    const notes = this.collect(true);
+    this.displayed = new Map(notes.map((n) => [n.id, n]));
+    const items = notes.map((n) => ({
+      id: n.id,
+      projectId: n.projectId,
+      project: n.projectName,
+      title: n.title,
+      severity: n.level === "ok" ? "ok" : severityOf(n),
+      hidden: this.store.isDismissed(n.id),
+      file: n.file,
+      line: n.line,
+      go: n.go,
+      detail: n.detail,
+      files: n.issue?.files,
+      steps: n.issue?.steps,
+      action: n.issue?.action,
+      rule: n.issue?.rule,
+      fix: n.issue?.fix,
+      untrack: n.issue?.untrack,
+    }));
+    void this.panel.webview.postMessage({
+      t: "data",
+      resetView: this.resetView,
+      items,
+      projects: this.store.projects.length,
+      trusted: vscode.workspace.isTrusted,
+      busy: this.busy,
+      message: this.message,
+    });
+    this.resetView = false;
+  }
+
+  private async receive(m: { t: string; id?: string }): Promise<void> {
+    if (!m || typeof m.t !== "string") return;
+    if (m.t === "ready") return this.render();
+    if (this.busy) return;
+    const n = typeof m.id === "string" ? this.displayed.get(m.id) : undefined;
+    this.busy = true;
+    this.message = "";
+    this.render();
+    try {
+      switch (m.t) {
+        case "open":
+        case "refresh": {
+          const manual = m.t === "refresh";
+          if (manual) await this.store.checkMissing();
+          const summary = await this.attention.refresh(true, manual);
+          if (manual && vscode.workspace.isTrusted) {
+            for (const p of this.store.projects) {
+              if (!p.missing && this.safety.deepFor(p.id) !== undefined) await this.recheck(p);
+            }
+          }
+          if (summary.failed.length) this.message = "Some projects could not be checked. See the Dock log.";
+          else if (!manual && !this.attention.enabled)
+            this.message = "Automatic checks are off. Select Refresh to check now.";
+          else if (manual) this.message = "Refresh complete.";
+          return;
         }
-      };
-      const problems2 = notes.filter((n) => n.level === "problem");
-      section("Critical", problems2.filter((n) => severityOf(n) === "critical"));
-      section("High priority", problems2.filter((n) => severityOf(n) === "high"));
-      section("Medium priority", problems2.filter((n) => severityOf(n) === "medium"));
-      section("Good to know", notes.filter((n) => n.level === "info"));
-      section("Checked and fine", notes.filter((n) => n.level === "ok"));
-      if (this.collect(true).length !== notes.length) {
-        items.push({ label: "", kind: vscode.QuickPickItemKind.Separator });
-        items.push({ label: "$(history) Show the notifications I hid", reset: true });
+        case "find":
+          await vscode.commands.executeCommand("dock.findProjects");
+          return;
+        case "reset":
+          await this.store.resetDismissed();
+          return;
       }
-      if (items.length === 0) items.push({ label: "$(pass) All your projects look good", detail: "No problems found. Dock checks again when you come back to this window." });
-      qp.items = items;
-    };
-    build();
-
-    qp.onDidAccept(async () => {
-      const sel = qp.selectedItems[0];
-      if (!sel) return;
-      if (sel.reset) {
-        await this.store.resetDismissed();
-        build();
+      if (!n || !this.store.byId(n.projectId)) return;
+      if (this.store.isDismissed(n.id)) {
+        if (m.t === "restore") await this.store.restoreDismissed(n.id);
         return;
       }
-      if (!sel.note) return;
-      qp.hide();
-      await this.go(sel.note);
-    });
-    qp.onDidTriggerItemButton(async ({ item, button }) => {
-      if (!item.note) return;
-      try {
-        if (button.tooltip === BTN_HIDE) await this.store.dismiss(item.note.id);
-        else if (button.tooltip === BTN_DETAILS) {
-          qp.hide();
-          await this.details(item.note);
-          return;
-        } else await this.fix(item.note);
-      } catch (e) {
-        log.error("notification button", e);
-        vscode.window.showErrorMessage("Dock could not do that. Open the Dock log for details.");
+      if (m.t === "dismiss" && n.level !== "ok") {
+        await this.store.dismiss(n.id);
+        this.message = "Dismissed. You can restore this notification under Hidden.";
+      } else if (m.t === "go") await this.go(n);
+      else if (m.t === "fix" && n.fix === "gitignore" && vscode.workspace.isTrusted) await this.fix(n);
+      else if ((m.t === "copy" || m.t === "prepare") && n.issue?.untrack?.length) {
+        const commands = n.issue.untrack;
+        if (commands.some((s) => /[\r\n\0]/.test(s))) return;
+        if (m.t === "copy") {
+          await vscode.env.clipboard.writeText(commands.join("\n"));
+          this.message = "Untrack command copied.";
+        } else if (vscode.workspace.isTrusted) {
+          const p = this.store.byId(n.projectId);
+          if (!p) return;
+          const term = vscode.window.createTerminal({ name: "Dock: untrack", cwd: vscode.Uri.parse(p.uri).fsPath });
+          term.show();
+          term.sendText(commands.join(" && "), false);
+          this.message = "Command prepared. Review it before pressing Enter.";
+        }
       }
-      build();
-    });
-    qp.onDidHide(() => qp.dispose());
-    qp.show();
+    } catch (e) {
+      log.error("notification action", e);
+      this.message = "Dock could not complete this action. See the Dock log for details.";
+    } finally {
+      this.busy = false;
+      this.render();
+    }
   }
 
   /** Takes you to the problem: the exact file and line, or the project in the Dock list. */
@@ -142,29 +207,6 @@ export class NotificationService {
       await vscode.window.showTextDocument(doc, { selection: new vscode.Range(line, 0, line, 0), preview: true });
     } catch {
       vscode.window.showWarningMessage(`Cannot open ${note.file}. It may have been moved or deleted.`);
-    }
-  }
-
-  /** The full explanation, with the actions that make sense for this problem. */
-  async details(note: Note): Promise<void> {
-    const issue = note.issue;
-    const actions: string[] = [];
-    if (note.fix) actions.push(BTN_FIX);
-    if (issue?.untrack?.length) actions.push("Prepare Untrack in Terminal", "Copy Untrack Command");
-    actions.push(BTN_HIDE);
-    const pick = await vscode.window.showWarningMessage(note.title, { modal: true, detail: noteDetails(note) }, ...actions);
-    if (pick === BTN_FIX) await this.fix(note);
-    else if (pick === BTN_HIDE) await this.store.dismiss(note.id);
-    else if (pick === "Copy Untrack Command" && issue?.untrack) {
-      await vscode.env.clipboard.writeText(issue.untrack.join("\n"));
-      vscode.window.setStatusBarMessage("Copied. Paste it into a terminal in the project folder.", 4000);
-    } else if (pick === "Prepare Untrack in Terminal" && issue?.untrack) {
-      const p = this.store.byId(note.projectId);
-      if (!p) return;
-      const term = vscode.window.createTerminal({ name: "Dock: untrack", cwd: vscode.Uri.parse(p.uri).fsPath });
-      term.show();
-      // Typed but not run: you read it, then press Enter yourself.
-      term.sendText(issue.untrack.join(" && "), false);
     }
   }
 
@@ -186,18 +228,24 @@ export class NotificationService {
       vscode.window.setStatusBarMessage("That is already fixed.", 4000);
       return;
     }
+    if (JSON.stringify(current.fix) !== JSON.stringify(issue.fix)) {
+      this.message = "The proposed rules changed. Review them again before applying.";
+      return;
+    }
     const out = await applyGitignoreFix(folder, current);
+    if (out.ok && this.safety.deepFor(p.id) !== undefined && vscode.workspace.isTrusted) await this.recheck(p);
+    else await this.attention.refreshOne(p);
     if (!out.ok) {
       vscode.window.showErrorMessage(out.message);
-    } else if (out.verified === false) {
-      const pick = await vscode.window.showWarningMessage(out.message, "Open .gitignore");
-      if (pick) await vscode.window.showTextDocument(vscode.Uri.file(out.target));
     } else {
-      const pick = await vscode.window.showInformationMessage(out.message, "Open .gitignore");
-      if (pick) await vscode.window.showTextDocument(vscode.Uri.file(out.target));
+      const notice =
+        out.verified === false
+          ? vscode.window.showWarningMessage(out.message, "Open .gitignore")
+          : vscode.window.showInformationMessage(out.message, "Open .gitignore");
+      void notice.then((pick) => {
+        if (pick) void vscode.window.showTextDocument(vscode.Uri.file(out.target));
+      });
     }
-    this.safety.forget(p.id);
-    await this.attention.refreshOne(p);
   }
 
   /** Quick Fix from the Problems panel: fixes the Git problem for one file. */
@@ -217,7 +265,7 @@ export class NotificationService {
     const issue = fresh?.issues.find((i) => i.fix && i.files.includes(rel));
     if (!issue) {
       vscode.window.setStatusBarMessage("Git does not see a problem with this file now.", 4000);
-      this.safety.forget(p.id);
+      if (this.safety.deepFor(p.id) !== undefined && vscode.workspace.isTrusted) await this.recheck(p);
       return;
     }
     await this.applyIssueFix(p, issue);

@@ -244,7 +244,7 @@ test("notes: plain-English problems, info and a looks-good line", async () => {
     "Dependency folders are not ignored",
     "Groq API key written in code",
     "Large file would be saved in git",
-    "Changes not saved in git",
+    "Uncommitted changes",
     "2 commits not pushed",
     "1 new commit is waiting online",
   ]);

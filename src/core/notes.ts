@@ -79,7 +79,7 @@ export function buildNotes(input: NoteInput): Note[] {
   }
 
   if (git?.dirty) {
-    add({ key: "dirty", level: "info", title: "Changes not saved in git", detail: "Some files changed since your last commit. Open the project and save them with a commit.", go: "project" });
+    add({ key: "dirty", level: "info", title: "Uncommitted changes", detail: "Review staged and unstaged changes in Source Control before committing.", go: "project" });
   }
   if (git && git.ahead > 0) {
     add({ key: "ahead", level: "info", title: `${plural(git.ahead, "commit", "commits")} not pushed`, detail: "They are only on this computer. Push them to keep a backup online.", go: "project" });
@@ -95,7 +95,7 @@ export function buildNotes(input: NoteInput): Note[] {
   }
   if (deep && !deep.some((f) => f.file && f.source !== "intel")) good.push("no keys found in your code");
   if (git && !git.dirty && git.ahead === 0 && git.behind === 0) good.push("everything is saved and pushed");
-  if (good.length) {
+  if (good.length && !notes.some(n => n.level === "problem")) {
     const text = good.join(", ");
     add({ key: "ok", level: "ok", title: `${p.name} looks good`, detail: text.charAt(0).toUpperCase() + text.slice(1) + ".", go: "project" });
   }

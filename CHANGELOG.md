@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- The bell opens a theme-aware Notifications tab with search, project and priority filters, and inline details. Long paths wrap so you can read the complete filename.
+- Review proposed ignore rules before applying them. Recheck previously scanned projects on refresh and restore individual hidden alerts.
+- Both bell icons and **Check for Secrets** open the same tab. Git status now distinguishes uncommitted changes from unsaved edits.
+
 ## 0.4.0
 
 - **Find Projects** now waits for you to select folders. Search by name, path or marker file, filter by project type, sort and review selections across filters.

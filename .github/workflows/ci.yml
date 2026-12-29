@@ -29,6 +29,7 @@ jobs:
           export DOCK_ROOT="$RUNNER_TEMP/vsix/extension"
           export DOCK_ENTRY="$DOCK_ROOT/dist/extension.js"
           diff -r media/find "$DOCK_ROOT/media/find"
+          diff -r media/notifications "$DOCK_ROOT/media/notifications"
           diff -r media/overview "$DOCK_ROOT/media/overview"
           node --test out/test/activate.test.js
       - uses: actions/upload-artifact@v4
@@ -36,7 +37,7 @@ jobs:
           name: dock-vsix
           path: "*.vsix"
 
-  # Drives Dock Overview and Find Projects in a real browser, under the same content security policy VS Code applies.
+  # Drives Notifications, Dock Overview and Find Projects in a real browser, under the same content security policy VS Code applies.
   webview:
     runs-on: ubuntu-latest
     steps:

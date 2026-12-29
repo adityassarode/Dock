@@ -466,11 +466,11 @@ function makeSensitiveIssue(folder: string, rel: string, cls: SensitiveClass, ha
     kind: "secret-exposed",
     severity: hasSecrets ? "high" : "medium",
     title: "Sensitive file is not ignored",
-    problem: `${rel} (${cls.label}) is not covered by your ignore rules, so the next commit would include it${hasSecrets ? ` along with ${what}` : ""}.${reinclude}${nameNote}`,
+    problem: `${rel} (${cls.label}) can be staged for commit because no ignore rule protects it.${hasSecrets ? " It may contain credentials." : ""}${reinclude}${nameNote}`,
     action: `Add ${name} to ${where}.`,
     files: [rel],
     rule: rule?.rule || undefined,
-    steps: [`Add ${patterns.filter((p) => !p.startsWith("!")).join(", ")} to ${where} (Dock can do this).`, reinclude ? "Remove or move the rule that re-includes the file, because it comes later and wins." : "Check git status. The file should no longer be listed.", hasSecrets ? "If it was ever committed or pushed before, " + rotate.charAt(0).toLowerCase() + rotate.slice(1) : "Keep a copy named .env.example without real values so others know what to set."],
+    steps: [`Add ${patterns.filter((p) => !p.startsWith("!")).join(", ")} to ${where} (Dock can do this).`, reinclude ? "Remove or move the rule that re-includes the file, because it comes later and wins." : "Check git status. The file should no longer be listed.", hasSecrets ? "If this file was ever shared or committed, rotate its credentials with the provider." : "Keep a copy named .env.example without real values so others know what to set."],
     fix: { patterns, targetDir, label: `Add ${name} to ${where}` },
   };
 }

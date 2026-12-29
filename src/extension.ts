@@ -34,8 +34,9 @@ export function activate(ctx: vscode.ExtensionContext): void {
   const safety = new SafetyDiagnostics();
   const tree = new ProjectsTree(store, attention, createIconProvider(ctx));
   const wsTree = new WorkspaceTree();
-  const notifications = new NotificationService(store, attention, safety, tree);
+  const notifications = new NotificationService(ctx, store, attention, safety, tree);
   const ops = new Ops(ctx, store, terminals, tree, attention, safety, notifications);
+  notifications.recheck = (p) => ops.checkSecrets(p, "quiet");
   notifications.relink = (p) => ops.relink(p);
   const locations = new DockLocations();
   const newItems = new NewItems(store, tree, locations);

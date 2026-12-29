@@ -332,6 +332,11 @@ export class ProjectStore {
     await this.save();
   }
 
+  async restoreDismissed(id: string): Promise<void> {
+    this.state.dismissed = this.state.dismissed.filter(key => key !== id);
+    await this.save();
+  }
+
   async resetDismissed(): Promise<void> {
     this.state.dismissed = [];
     await this.save();
