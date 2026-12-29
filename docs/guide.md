@@ -14,7 +14,7 @@ Open the Command Palette with **Ctrl+Shift+P** on Windows or Linux, or **⇧⌘P
 | An existing Project Manager library | Run **Import from Project Manager…**. |
 | A directory where you regularly create projects | Use **Watch a Folder for New Projects…** to register it and scan it immediately. |
 
-**Find My Projects** looks near existing projects, in your Dock locations, and in common directories. Use **Scan another folder…** to search elsewhere. Expand **Already in Dock** and **Where Dock looked** to check what it found and which locations it scanned.
+**Find My Projects** looks near existing projects, in your Dock locations, and in common directories. Use **Scan another folder…** to search elsewhere. Each new scan starts with no automatic selections. Type part of a folder name, path, or marker filename. Select a type and choose how to sort the results. **Review selection** brings your choices together across filters. Expand **Already in Dock** and **Where Dock looked** to check what it found and which locations it scanned.
 
 ![Add to Dock offers a folder, an individual file, project discovery, cloning from Git, or a new project.](../images/add-menu.png)
 
@@ -33,7 +33,7 @@ The upper list contains the projects and individual files you’ve saved. A blue
 <img src="../images/project-tree.png" width="360" alt="Atlas API expanded in Projects with src/routes.py selected." />
 
 - **Pins** keep projects and individual files near the top. A star on the right marks a pinned entry.
-- **Groups** organize the list. Right-click a project and choose **Move to Group…**. Pinned projects stay above their groups.
+- **Groups** organize the list. Right-click a project and choose **Organize → Move to Group…**. Pinned projects stay above their groups.
 - **Sets** save combinations of projects to open together. One project can belong to several sets.
 - **Open Folders** appears when the current workspace has multiple folders. The first one is marked **Primary**. Reorder folders or choose **Make Primary Folder** to change which comes first. Some tools use that folder as their default working directory.
 
@@ -52,6 +52,14 @@ To work on both projects longer, choose **Set Note…** on Atlas API and enter *
 
 The switcher searches names and displayed details. A saved note replaces the folder path in the detail line. If a path search misses a project, try its name or a word from the note.
 
+## Pause and resume
+
+Run **Dock: Pause Project…** with a project file active. Enter the next step and save your edits separately. Dock records the relative path, line, next step, and available Git branch and commit. Updating a pause from Overview keeps the same branch’s saved location. Pauses stay out of library exports.
+
+In **Dock: Open Dock Overview**, search by the next step or saved file and choose **Resume**. Dock prefers the current branch’s pause. If only another branch has a pause, Dock asks before opening the file on the current checkout. **Clear pause** removes the displayed reminder. **View changes** compares the saved commit with HEAD and separately lists the current working tree, including edits already present when you paused.
+
+The switcher and Overview accept `@paused`, `@dirty`, `@unpushed`, `@missing`, and `@terminal`. Combine filters with words, for example `@paused @dirty pagination`. **Prepare AI Handoff…** opens a Markdown draft with your next step, Git details, and relative paths for the saved file and visible project editors. Review it before sharing.
+
 ## Manage project sets
 
 Run **Create Set…**, select the projects, and name the set, for example *Local stack*. Run **Open Set…** to open the available local folders in a multi-root workspace. Dock writes a workspace file in its own storage. Missing and remote folders are skipped.
@@ -60,7 +68,34 @@ Run **Create Set…**, select the projects, and name the set, for example *Local
 
 Use the set’s context menu to open it in this window or a new one, change its members, rename it, or delete it. Deleting a set leaves the projects on disk.
 
-<img src="../images/set-actions.png" width="255" alt="Set menu with options to choose members, open in either window, rename, or delete." />
+<img src="../images/set-actions.png" width="255" alt="Set menu with actions to open or start the set, change its members, rename it, or delete it." />
+
+### Start services
+
+Mark startup commands on each project, then right-click the set and select **Start Set…**. Review each folder and command before confirming. Dock skips projects with open Dock startup terminals, missing folders, or no startup commands. Commands with detected port conflicts start unchecked. A port can become occupied after review. Use **Ports and Terminals…** to inspect listeners and return to a terminal.
+
+In **Services → Configure…**, enter up to 12 comma-separated read-only endpoints such as `3000/health, 8000/ready`. Clear the field to remove them. Dock remembers them for this workspace. **Check now** makes an HTTP GET to each endpoint on `127.0.0.1` on the extension host. Each request times out after three seconds. Only 2xx responses count as healthy. Dock ignores response bodies and redirects. Startup and checks require a trusted workspace.
+
+![Two sample service checks return HTTP 200 and HTTP 503, with response times.](../images/services.png)
+
+## Monitor terminal agents
+
+Open **Dock: Agent Sessions** and start a supported CLI in a VS Code integrated terminal with shell integration enabled. Dock tracks Codex, Claude, Gemini, Copilot, OpenCode, and Aider using shell execution events in trusted workspaces. **Terminal** returns to the session. Dock shows elapsed time and completion status for the current window session. Sessions that started before activation, chat views, and external terminals are outside this list.
+
+![Two simulated agent commands running in separate VS Code terminals for Atlas API and Orbit Web.](../images/agent-sessions.png)
+
+## Compare evaluation reports
+
+Run **Dock: Evaluations → Compare reports…**. Choose a baseline JSON file, then a candidate from the same dataset. Each file must be local, UTF-8, and at most 10 MB. Use stable unique IDs with boolean outcomes. Latency in milliseconds and dollar cost are optional.
+
+```json
+[
+  { "id": "search-empty", "pass": true, "latencyMs": 210, "cost": 0.002 },
+  { "id": "search-retry", "pass": false }
+]
+```
+
+Dock also reads arrays under `cases`, `results`, and Promptfoo-style `results.results`, including cases with a boolean `success`. A pass followed by a failure is a regression. The reverse is a recovery. Added and removed cases have separate filters. Missing metrics are excluded from their averages. **Clear** drops the comparison without changing either file.
 
 ## Copy personal entries
 
@@ -99,7 +134,7 @@ VS Code SecretStorage holds the API keys. Requirements use ordinary VS Code exte
 
 ## Run project commands
 
-1. Right-click the project and choose **Edit Commands…**. Save commands that work in that directory, for example `npm run dev` and `npm test`.
+1. Right-click the project and choose **Run and Configure → Edit Commands…**. Save commands that work in that directory, for example `npm run dev` and `npm test`.
 2. Use **Run Command…** for one command. Use **Start Project** for your usual selection. If no startup commands are configured yet, Dock asks which ones to remember.
 3. Check each command before enabling it, especially after importing a list. Future starts can run saved commands immediately. Each startup command gets its own terminal.
 4. **Stop Project** closes terminals started for that project. A process that detached from its terminal may keep running.

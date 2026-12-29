@@ -14,7 +14,7 @@ Open an API route beside your frontend code, launch both projects as a set, or c
 
 ![Dock in VS Code showing how to add projects, check notifications, and find repositories.](images/demo.gif)
 
-[Add projects](#add-your-first-project) · [Git checks](#review-git-notifications) · [Workspaces](#open-related-projects-together) · [Keys and packages](#reuse-api-keys-and-requirements) · [Terminals](#run-project-commands) · [Disk space](#free-up-disk-space)
+[Add projects](#add-your-first-project) · [Resume work](#resume-where-you-stopped) · [Git checks](#review-git-notifications) · [Workspaces](#open-related-projects-together) · [Keys and packages](#reuse-api-keys-and-requirements) · [Terminals](#run-project-commands) · [Agents and evaluations](#follow-agent-sessions-and-compare-results) · [Disk space](#free-up-disk-space)
 
 ## Browse files across repositories
 
@@ -36,9 +36,19 @@ Choose **+ → New Project…**, enter a name, and choose a parent folder. Start
 
 ## Find repositories on your computer
 
-Choose **+ → Find My Projects…** to review discovered projects. Each result shows its path and the file that identified it. Check the repositories you want. In this example, **Add 2 selected** saves both Python projects. Use **Scan another folder…** for a directory outside the usual locations.
+Choose **+ → Find My Projects…** to review discovered projects. Search by name, path, or marker file such as `pyproject.toml`. Narrow the list by project type and sort by name, folder, or type. Nothing starts checked. **Review selection** shows everything you picked, including results hidden by a filter. In this example, **Add 2 selected** saves both Python projects. Use **Scan another folder…** for a directory outside the usual locations.
 
 ![Find Projects shows two Python projects selected for import, one unchecked Node.js project, and expandable scan details.](images/find-projects.png)
+
+## Resume where you stopped
+
+With a file open, run **Dock: Pause Project…** and write a next step, such as *Show an empty state when search returns no results*. Later, open **Project Actions → Open Dock Overview**, search for `empty`, and choose **Resume**. Dock reopens the file at the saved line.
+
+![Dock Overview shows an active project paused on the main branch at line 11, with Resume and View changes actions.](images/overview.png)
+
+Dock remembers a pause per branch. **View changes** lists files changed since the saved commit alongside current working tree changes in a trusted local Git repository. **AI handoff** opens an editable Markdown draft with your next step, Git revision, and relative file references. Dock leaves out file contents and sends nothing to an AI service.
+
+In the project switcher, combine a search term with `@paused`, `@dirty`, `@unpushed`, `@missing`, or `@terminal`. Choose the history icon to resume. **Enter** opens the folder.
 
 ## Review Git notifications
 
@@ -46,7 +56,7 @@ Open the **bell** beside Projects to see what needs attention across repositorie
 
 <img src="images/notifications.png" width="680" alt="Dock notifications show a sample key in code, an unignored .env file with three actions, an unignored dependency folder, and uncommitted changes." />
 
-Right-click a local project and choose **Check for Secrets** to scan for likely credentials and large files. An ignore rule cannot remove a tracked secret from Git history. Rotate any exposed credential with its provider.
+Right-click a local project and choose **Project Checks → Check for Secrets** to scan for likely credentials and large files. An ignore rule cannot remove a tracked secret from Git history. Rotate any exposed credential with its provider.
 
 ### Open the repository on the web
 
@@ -70,7 +80,21 @@ To reopen the same combination later, run **Dock: Create Set…** from the Comma
 
 <img src="images/groups-and-sets.png" width="390" alt="The Research group contains three projects. The expanded Local stack set contains Orbit Web and Atlas API." />
 
-**Groups** organize the list. **Sets** open projects together. Right-click a project to **Move to Group…** or **Pin to Top**. You can pin individual files too.
+**Groups** organize the list. **Sets** open projects together. Right-click a project to **Organize → Move to Group…** or **Pin to Top**. You can pin individual files too.
+
+### Start a local stack
+
+Right-click a set and choose **Start Set…**. Review the startup commands, working folders, skipped projects, and potential port conflicts. Confirm to launch the selected commands in separate terminals.
+
+**Dock: Ports and Terminals…** shows listening TCP ports and integrated terminals. Under **Service health**, configure read-only endpoints such as `3000/health, 8000/ready`. **Check now** shows HTTP status and response time. Checks run on demand against the extension host’s loopback address in a trusted workspace. [View sample checks](images/services.png).
+
+## Follow agent sessions and compare results
+
+**Dock: Agent Sessions** shows supported Codex, Claude, Gemini, Copilot, OpenCode, and Aider commands started in integrated terminals while Dock is active. Jump to a terminal to see whether a running agent needs input. Tracking requires shell integration and VS Code shell execution events. Dock keeps prompts and command output out of the session list. [View sample sessions](images/agent-sessions.png).
+
+**Dock: Evaluations** compares two local JSON reports by case ID. Filter to regressions to see which passing cases now fail, or review recoveries, latency, and cost. [See the report format](docs/guide.md#compare-evaluation-reports).
+
+![A sample evaluation comparison shows one regression and two recoveries, with per-case latency and cost.](images/evaluations.png)
 
 ## Reuse API keys and requirements
 
@@ -101,7 +125,7 @@ You control where to paste. Dock leaves project files and installed packages unc
 
 ## Run project commands
 
-Right-click a project and choose **Edit Commands…**. Mark the development server **Run on Start Project** and leave tests and linting available on demand. Each startup command gets its own terminal.
+Right-click a project and choose **Run and Configure → Edit Commands…**. Mark the development server **Run on Start Project** and leave tests and linting available on demand. Each startup command gets its own terminal.
 
 <img src="images/commands.png" width="650" alt="Atlas API commands with the development server marked for startup and separate test and lint commands." />
 
@@ -131,7 +155,7 @@ Run **Free Up Space…** to compare folders you can rebuild across projects. Fil
 
 ### Reduce file watching and search
 
-To keep large folders on disk and exclude them from search and file watching, right-click a workspace project and choose **Speed Up VS Code…**. Dock saves your selection in the project’s `.vscode/settings.json`.
+To keep large folders on disk and exclude them from search and file watching, right-click a workspace project and choose **Project Checks → Speed Up VS Code…**. Dock saves your selection in the project’s `.vscode/settings.json`.
 
 <img src="images/exclusions.png" width="510" alt="The models and datasets directories are selected for exclusion. The virtual environment remains searchable." />
 
@@ -139,7 +163,7 @@ To keep large folders on disk and exclude them from search and file watching, ri
 
 Use the **…** beside **Dock** to show or hide sidebar sections.
 
-Open **Project Actions** (the sliders beside **Projects**) to watch a folder for new projects, import a Project Manager library, export your saved projects, restore hidden notifications, or open the Dock log.
+Open **Project Actions** (the sliders beside **Projects**) to watch a folder for new projects or import a Project Manager library. **Manage Library** includes export, import, and notification settings. **Help and Feedback** includes the tour, log, and issue reporter.
 
 <img src="images/actions-menu.png" width="650" alt="The Projects toolbar and Project Actions menu with discovery, workspace, import, export, and support commands." />
 
