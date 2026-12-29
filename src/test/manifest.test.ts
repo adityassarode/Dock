@@ -208,3 +208,41 @@ test("release features remain reachable from Dock menus", () => {
     ...["apiKeys","requirements"].flatMap(group => ["add","paste","chooseToCopy","copyAll","edit","delete"].map(action => group+"."+action))];
   assert.deepEqual(features.filter(name => !reachable.has("dock." + name)), []);
 });
+
+test("Dock-owned confirmations keep the workbench theme", () => {
+  assert.doesNotMatch(code, /\bmodal\s*:\s*true\b/);
+});
+
+test("every submenu is reachable and every command has an entry point", () => {
+  const visited = new Set<string>();
+  const submenus = new Set<string>(c.submenus.map((s: {id:string})=>s.id));
+  const actions = new Set<string>();
+  function visit(name:string) {
+    if (visited.has(name)) return;
+    visited.add(name);
+    for (const m of c.menus[name]) {
+      if (m.command && m.when !== "false") actions.add(m.command);
+      if (m.submenu) { assert.ok(submenus.has(m.submenu)); visit(m.submenu); }
+    }
+  }
+  for (const name of Object.keys(c.menus)) if (!submenus.has(name)) visit(name);
+  for (const key of c.keybindings) actions.add(key.command);
+  assert.deepEqual([...submenus].filter(name=>!visited.has(name)),[]);
+  const hidden = new Set(c.menus.commandPalette.filter((m:{when:string})=>m.when==="false").map((m:{command:string})=>m.command));
+  for(const id of declared) {
+    if (!hidden.has(id) || actions.has(id)) continue;
+    assert.ok(code.includes('command: "' + id + '"') || code.includes('executeCommand("' + id + '"'), id);
+  }
+});
+
+test("the Command Palette has no duplicate actions differing only by an ellipsis", () => {
+  const hidden = new Set(c.menus.commandPalette.filter((m: { when: string }) => m.when === "false")
+    .map((m: { command: string }) => m.command));
+  const titles = new Set<string>();
+  for (const item of c.commands) {
+    if (hidden.has(item.command)) continue;
+    const title = (item.category ?? "") + ": " + item.title.replace(/…$/, "");
+    assert.ok(!titles.has(title), title);
+    titles.add(title);
+  }
+});

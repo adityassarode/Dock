@@ -50,8 +50,15 @@ export class TerminalService implements vscode.Disposable {
     return n;
   }
 
+  canRun(): boolean {
+    if (vscode.workspace.isTrusted) return true;
+    void vscode.window.showWarningMessage("Trust this workspace before opening a Dock terminal or running commands.");
+    return false;
+  }
+
   /** Opens a terminal in a folder. A Python environment is activated first when the project has one. */
-  async open(opts: OpenTerminalOptions): Promise<vscode.Terminal> {
+  async open(opts: OpenTerminalOptions): Promise<vscode.Terminal | undefined> {
+    if (!this.canRun()) return;
     const project = opts.project ?? this.store.containing(opts.cwd);
     const name = opts.name ?? project?.name ?? baseName(opts.cwd);
     const terminal = vscode.window.createTerminal({ name, cwd: opts.cwd });
@@ -70,6 +77,7 @@ export class TerminalService implements vscode.Disposable {
     const root = vscode.Uri.parse(project.uri);
     const cwd = subdir ? vscode.Uri.joinPath(root, subdir) : root;
     const terminal = await this.open({ cwd, project, name: `${project.name} · ${label}`, command });
+    if (!terminal) return;
     const set = this.byProject.get(project.id) ?? new Set<vscode.Terminal>();
     set.add(terminal);
     this.byProject.set(project.id, set);

@@ -19,7 +19,7 @@ import { SafetyDiagnostics } from "./safetyView";
 import { ProjectStore } from "./store";
 import { TerminalService } from "./terminals";
 import { cfg, isDirectory, toUri } from "./util";
-import { addFolderToWorkspace, makePrimary, moveFolderBy, WorkspaceTree, WsNode } from "./workspaceTree";
+import { addFolderToWorkspace, makePrimary, moveFolderBy, removeWorkspaceFolders, WorkspaceTree, WsNode } from "./workspaceTree";
 
 const TOUR_ID = "adityassarode.dock#dock.start";
 const ISSUES_URL = "https://github.com/adityassarode/Dock/issues/new";
@@ -198,11 +198,11 @@ export function activate(ctx: vscode.ExtensionContext): void {
     await vscode.commands.executeCommand("list.collapseAll");
   });
   reg("dock.quickSwitch", () => ops.quickSwitch());
-  reg("dock.addToDock", async (uri?: vscode.Uri, all?: vscode.Uri[]) => {
-    const fromNode = toUri(uri);
-    const list = all?.length ? all : fromNode ? [fromNode] : [];
-    if (list.length === 0) return ops.addFolderDialog();
-    await ops.addUris(list);
+  reg("dock.addToDock", async (arg?: unknown, all?: unknown[]) => {
+    if (!arg && !all?.length) return ops.addMenu();
+    // Explorer supplies URIs. Dock's project and workspace trees supply nodes.
+    const list = targets(tree, arg, all);
+    if (list.length) await ops.addUris(list);
   });
   reg("dock.addFolder", () => ops.addFolderDialog());
   reg("dock.addFile", () => ops.addFileDialog());
@@ -250,8 +250,6 @@ export function activate(ctx: vscode.ExtensionContext): void {
   reg("dock.freeUpSpace", () => ops.freeUpSpace());
   reg("dock.fixGitignore", async (fileUri: vscode.Uri) => {
     await notifications.fixForFile(fileUri);
-    const p = store.containing(fileUri);
-    if (p) await ops.checkSecrets(p, "quiet");
   });
 
   // ---------- single files in Dock ----------
@@ -294,7 +292,9 @@ export function activate(ctx: vscode.ExtensionContext): void {
   reg("dock.workspace.moveDown", (n: WsNode) => n && moveFolderBy(n.folder.uri, 1));
   reg("dock.workspace.remove", (n: WsNode, all?: WsNode[]) => {
     const list = all?.length ? all : n ? [n] : [];
-    [...list].sort((a, b) => b.index - a.index).forEach((x) => vscode.workspace.updateWorkspaceFolders(x.index, 1));
+    if (list.length && !removeWorkspaceFolders(list.map(x => x.folder.uri))) {
+      void vscode.window.showWarningMessage("VS Code could not update the workspace. Check Open Folders and try again.");
+    }
   });
   reg("dock.workspace.reveal", (n: WsNode) => n && vscode.commands.executeCommand("revealInExplorer", n.folder.uri));
 

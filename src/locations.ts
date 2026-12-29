@@ -59,24 +59,16 @@ export class DockLocations {
       if (!def.isRecommended) {
         const err = await this.ensureFolder(def.path);
         if (!err) return def;
-        const pick = await vscode.window.showErrorMessage(err, { modal: true }, "Choose Another Folder…");
+        const pick = await vscode.window.showQuickPick(["Cancel", "Choose Another Folder…"], { title: "Cannot use this location", placeHolder: err });
         if (pick !== "Choose Another Folder…") return undefined;
         if (!(await this.chooseDefault())) return undefined;
         continue;
       }
-      const choice = await vscode.window.showInformationMessage(
-        "Where should Dock keep new files and folders?",
-        {
-          modal: true,
-          detail:
-            `When you create a file or folder in Dock without picking a project, Dock puts it in one folder, so nothing is scattered across your computer.\n\n` +
-            `Recommended: ${def.path}\n\n` +
-            `Your existing projects stay exactly where they are. You can change this any time with “Dock: Manage Workspace Locations”.`,
-        },
-        "Use Documents/Dock",
-        "Choose Another Folder…",
-      );
-      if (choice === "Use Documents/Dock") {
+      const choice = await vscode.window.showQuickPick([
+        { label: "Use Documents/Dock", description: "Recommended", detail: def.path },
+        { label: "Choose Another Folder…", detail: "You can change this later in Manage Workspace Locations." },
+      ], { title: "Default location for new files and folders", placeHolder: "Used when you create an item outside a project." });
+      if (choice?.label === "Use Documents/Dock") {
         const err = await this.ensureFolder(def.path);
         if (err) {
           vscode.window.showErrorMessage(err);
@@ -85,7 +77,7 @@ export class DockLocations {
         await this.saveDefault(def.path);
         return this.default;
       }
-      if (choice === "Choose Another Folder…") {
+      if (choice?.label === "Choose Another Folder…") {
         if (!(await this.chooseDefault())) continue;
         continue;
       }
@@ -160,7 +152,16 @@ export class DockLocations {
       build();
     });
     qp.onDidAccept(async () => {
-      const act = qp.selectedItems[0]?.act;
+      const selected = qp.selectedItems[0];
+      if (!selected) return;
+      const {act, loc} = selected;
+      qp.hide();
+      if (loc) {
+        const error = await this.ensureFolder(loc.path);
+        if (error) void vscode.window.showWarningMessage(error);
+        else await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(loc.path));
+        return;
+      }
       if (!act) return;
       if (act === "add") {
         const picked = await this.browse("Add this location");
@@ -179,7 +180,7 @@ export class DockLocations {
       } else {
         await this.saveDefault(defaultWorkspaceLocation());
       }
-      build();
+      await this.manage();
     });
     qp.onDidHide(() => qp.dispose());
     qp.show();

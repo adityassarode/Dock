@@ -85,7 +85,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<WsNode>, vscode.Tr
 export function moveFoldersTo(uris: string[], beforeUri: string | undefined): void {
   const folders = [...(vscode.workspace.workspaceFolders ?? [])];
   const moving = folders.filter((f) => uris.includes(f.uri.toString()));
-  if (moving.length === 0) return;
+  if (moving.length === 0 || (beforeUri && uris.includes(beforeUri))) return;
   const firstOldIndex = folders.indexOf(moving[0]);
   const rest = folders.filter((f) => !moving.includes(f));
   let at = beforeUri ? rest.findIndex((f) => f.uri.toString() === beforeUri) : rest.length;
@@ -95,6 +95,18 @@ export function moveFoldersTo(uris: string[], beforeUri: string | undefined): vo
   if (beforeUri && targetOldIndex > firstOldIndex) at += 1;
   const next = [...rest.slice(0, at), ...moving, ...rest.slice(at)];
   applyOrder(folders, next);
+}
+
+/** VS Code only accepts one folder update until the workspace-change event fires. */
+export function removeWorkspaceFolders(uris: readonly vscode.Uri[]): boolean {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  const selected = new Set(uris.map(u => u.toString()));
+  const indices = folders.flatMap((f, i) => selected.has(f.uri.toString()) ? [i] : []);
+  if (!indices.length) return false;
+  const first = indices[0];
+  const range = folders.slice(first, indices[indices.length - 1] + 1);
+  const keep = range.filter(f => !selected.has(f.uri.toString())).map(({ uri, name }) => ({ uri, name }));
+  return vscode.workspace.updateWorkspaceFolders(first, range.length, ...keep);
 }
 
 export function applyOrder(before: vscode.WorkspaceFolder[], after: vscode.WorkspaceFolder[]): boolean {

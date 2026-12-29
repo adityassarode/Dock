@@ -1,5 +1,6 @@
 import * as fs from "fs";
 import * as vscode from "vscode";
+import { confirmAction } from "./prompts";
 import { AttentionService } from "./attention";
 import { DockFile, DockProject, DockSet } from "./core/types";
 import { FolderState, IconProvider } from "./icons";
@@ -374,8 +375,8 @@ export class ProjectsTree implements vscode.TreeDataProvider<Node>, vscode.TreeD
 
     if (cfg().get<boolean>("files.confirmMove", true)) {
       const what = moves.length === 1 ? `“${baseName(moves[0].from)}”` : `${moves.length} items`;
-      const ok = await vscode.window.showWarningMessage(`Move ${what} into “${baseName(destDir)}”?`, { modal: true }, "Move");
-      if (ok !== "Move") return;
+      const ok = await confirmAction(`Move ${what} into “${baseName(destDir)}”?`, "Move", destDir.fsPath);
+      if (!ok) return;
     }
     const edit = new vscode.WorkspaceEdit();
     for (const m of moves) edit.renameFile(m.from, m.to, { overwrite: false });

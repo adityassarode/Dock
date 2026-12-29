@@ -79,3 +79,40 @@ test("Evaluation filters isolate regressions and clear removes the report", asyn
   await send(page, { t: "report" });
   assert.equal(await page.locator("table").count(), 0);
 });
+
+test("active filters can be toggled off, missing folders can be located and sets opened", async (t) => {
+  const page = await start(t, {
+    tab: "projects",
+    projects: [{ id: "p", name: "API", path: "/missing", missing: true }],
+    sets: [{ id: "s", name: "Stack", count: 1 }],
+  });
+  await page.getByRole("searchbox").fill("@MISSING");
+  const filter = page.getByText("@missing", { exact: true });
+  assert.equal(await filter.getAttribute("aria-pressed"), "true");
+  await filter.click();
+  assert.equal(await page.getByRole("searchbox").inputValue(), "");
+  await page.getByText("Locate folder…").click();
+  await page.getByText("Open set").click();
+  assert.deepEqual(await posted(page, "relink"), [{ t: "relink", id: "p" }]);
+  assert.deepEqual(await posted(page, "openSet"), [{ t: "openSet", id: "s" }]);
+});
+
+test("narrow evaluation results keep labels and warn when IDs do not match", async (t) => {
+  const page = await start(t, { tab: "evaluations" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const stats = { name: "report".repeat(18), passed: 1, total: 1 };
+  await send(page, {
+    t: "report",
+    report: {
+      base: stats,
+      next: stats,
+      cases: [
+        { id: "a", result: "Added", after: { pass: true } },
+        { id: "b", result: "Removed", before: { pass: true } },
+      ],
+    },
+  });
+  assert.match(await page.locator("main").innerText(), /No case IDs match/);
+  assert.equal(await page.locator("td[data-label='Latency']").count(), 2);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});

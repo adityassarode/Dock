@@ -142,15 +142,19 @@ export class Overview {
         return this.runtime.inspect(false);
       case "terminal":
         return this.runtime.reveal(id);
+      case "openSet":
       case "startSet": {
         const set = this.store.setById(id);
-        if (set) await this.runtime.startSet(set);
+        if (set && m.t === "openSet") await this.ops.openSet(set, "newWindow");
+        else if (set) await this.runtime.startSet(set);
         return;
       }
     }
     const p = this.store.byId(id);
     if (!p) return;
     switch (m.t) {
+      case "relink":
+        return this.ops.relink(p);
       case "open":
         return this.ops.open(p);
       case "resume":

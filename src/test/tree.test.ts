@@ -168,6 +168,7 @@ test("tree: dragging projects onto groups, other projects and empty space", asyn
 test("tree: dragging files moves them with one rename edit each", async () => {
   const { tree, root } = await setup(["app"]);
   const target = (await tree.getChildren())[0];
+  fake.window.showQuickPick = async (rows: any[]) => rows[1];
   const item = (v: unknown): any => ({ asString: async () => JSON.stringify([v]) });
   fake.edits.length = 0;
   await tree.handleDrop(target, { get: (m: string) => (m === "application/vnd.code.tree.dock.files" ? item(Uri.file(path.join(root, "app", "x.txt")).toString()) : undefined) });

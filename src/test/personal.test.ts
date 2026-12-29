@@ -275,3 +275,13 @@ test("copy cleans up previously saved entries without rewriting secrets or setti
   assert.equal(records.get("dock.apiKeys"), original);
   assert.deepEqual(ctx.globalState.get("dock.requirements"), saved);
 });
+
+test("single requirements reject variable assignments just like batch paste", async () => {
+  const { inputs, prompts, requirements } = setup();
+  inputs.push("  export KEY = example  ", "package == 1.0");
+  await requirements.edit();
+  assert.ok(prompts[0].validateInput?.("KEY=example"));
+  assert.ok(!prompts[0].validateInput?.("package == 1.0"));
+  await requirements.edit();
+  assert.deepEqual(await requirements.getChildren(), ["package==1.0"]);
+});

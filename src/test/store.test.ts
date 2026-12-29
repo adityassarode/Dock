@@ -184,3 +184,15 @@ test("store: single files can be pinned and unpinned, and the pin survives a res
   // export keeps it in the file, so a backup keeps your pins
   assert.match(store.exportJson(), /"pinned": true/);
 });
+
+test("workspace: remove nonadjacent roots in one update and ignore drops onto the selection", () => {
+  const { removeWorkspaceFolders, moveFoldersTo } = require("../workspaceTree");
+  const folders = ["a", "b", "c", "d"].map((name, index) => ({ uri: Uri.file("/p/" + name), name, index }));
+  fake.workspace.workspaceFolders = folders;
+  calls.length = 0;
+  moveFoldersTo([folders[0].uri.toString()], folders[0].uri.toString());
+  assert.equal(calls.length, 0);
+  assert.equal(removeWorkspaceFolders([folders[1].uri, folders[3].uri]), true);
+  assert.deepEqual(calls, [{start: 1, del: 3, add: [{uri: folders[2].uri, name: "c"}]}]);
+  fake.workspace.workspaceFolders = [];
+});

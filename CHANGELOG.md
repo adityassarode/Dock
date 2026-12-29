@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2
+
+- File moves, Trash, disk cleanup, set deletion, and location setup now use the VS Code theme. Destructive choices default to Cancel. Permanent folder deletion requires a separate confirmation.
+- **Add to Dock** appears once in the Command Palette and offers open folders missing from the library. **Refresh Files** is available in the Command Palette. Press Enter on a saved command to edit it and return to the list.
+- Overview remembers project searches and highlights active filters. Locate missing projects or open sets directly. Narrow evaluation reports now use labeled rows and warn about mismatched case IDs.
+- Editing a set preserves its primary folder. Dock checks for duplicate names when creating or renaming a set.
+- Remove several workspace folders in one operation. Moving a folder onto itself leaves its position unchanged. Trash skips project roots and file shortcuts in mixed selections and checks for unsaved edits.
+- **My Requirements** now rejects environment assignments in single-entry edits as well as batch imports. Terminal launches require a trusted workspace.
+
 ## 0.4.1
 
 - The bell opens a theme-aware Notifications tab with search, project and priority filters, and inline details. Long paths wrap so you can read the complete filename.

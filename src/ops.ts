@@ -4,6 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import { randomUUID } from "crypto";
 import * as vscode from "vscode";
+import { confirmAction } from "./prompts";
 import { AttentionService } from "./attention";
 import { suggestRunCommands } from "./core/detect";
 import { findCleanable } from "./core/cleanup";
@@ -79,17 +80,23 @@ export class Ops {
   }
 
   async addMenu(): Promise<void> {
+    const folders = (vscode.workspace.workspaceFolders ?? []).filter(f => !this.store.byUri(f.uri));
     const pick = await vscode.window.showQuickPick(
       [
-        { label: "$(folder) Add Folder…", description: "A project folder", v: "folder" },
+        ...(folders.length ? [{
+          label: folders.length === 1 ? "$(folder-opened) Add Open Folder" : "$(folder-opened) Add Open Folders…",
+          description: folders.map(f => f.name).join(", "), v: "current",
+        }] : []),
+        { label: "$(folder) Add Folder…", description: "Browse folders on disk", v: "folder" },
         { label: "$(file) Add File…", description: "One file, without its folder", v: "file" },
         { label: "$(search) Find My Projects…", description: "Look in the usual places", v: "find" },
         { label: "$(repo-clone) Add from Git URL…", description: "Clone a repository and add it", v: "clone" },
         { label: "$(new-folder) New Project…", description: "Create a new folder", v: "new" },
       ],
-      { placeHolder: "What do you want to add to Dock?" },
+      { title: "Add to Dock", placeHolder: "Choose a folder, file or project source" },
     );
-    if (pick?.v === "folder") await this.addFolderDialog();
+    if (pick?.v === "current") await this.addCurrent();
+    else if (pick?.v === "folder") await this.addFolderDialog();
     else if (pick?.v === "file") await this.addFileDialog();
     else if (pick?.v === "find") await this.findProjects();
     else if (pick?.v === "clone") await this.cloneRepo();
@@ -191,7 +198,12 @@ export class Ops {
   }
 
   async addCurrent(): Promise<void> {
-    const folders = vscode.workspace.workspaceFolders ?? [];
+    const open = vscode.workspace.workspaceFolders ?? [];
+    const folders = open.filter(f => !this.store.byUri(f.uri));
+    if (open.length && !folders.length) {
+      vscode.window.setStatusBarMessage("All open folders are already in Dock.", 3000);
+      return;
+    }
     if (folders.length === 0) {
       const pick = await vscode.window.showInformationMessage("No folder is open. Add a folder from your computer instead?", "Add Folder…");
       if (pick) await this.addFolderDialog();
@@ -448,6 +460,7 @@ export class Ops {
   }
 
   async runCommand(arg?: DockProject): Promise<void> {
+    if (!this.terminals.canRun()) return;
     const p = await this.projectOr(arg, "Run a command in which project?");
     if (!p) return;
     const suggestions = this.suggestions(p);
@@ -477,9 +490,9 @@ export class Ops {
 
   private async askCommand(existing?: RunCommand): Promise<RunCommand | undefined> {
     const label = await vscode.window.showInputBox({ prompt: "Name for this command", value: existing?.label, placeHolder: "Dev server" });
-    if (!label) return undefined;
+    if (!label?.trim()) return undefined;
     const command = await vscode.window.showInputBox({ prompt: "The command to run", value: existing?.command, placeHolder: "npm run dev" });
-    if (!command) return undefined;
+    if (!command?.trim()) return undefined;
     const cwd = await vscode.window.showInputBox({ prompt: "Run in a sub-folder? (optional)", value: existing?.cwd, placeHolder: "Leave empty to run in the project folder" });
     if (cwd === undefined) return undefined;
     return { id: existing?.id ?? randomUUID(), label: label.trim(), command: command.trim(), cwd: cwd.trim() || undefined, start: existing?.start };
@@ -490,20 +503,20 @@ export class Ops {
     if (!p) return;
     const qp = vscode.window.createQuickPick<vscode.QuickPickItem & { c?: RunCommand }>();
     qp.title = `Commands · ${p.name}`;
-    qp.placeholder = "Use the buttons to start-with-project, edit, delete or move";
+    qp.placeholder = "Enter to edit. Use the play button to include a command in Start Project.";
     const build = (): void => {
       const cmds = this.store.byId(p.id)?.runCommands ?? [];
       qp.items = [
         { label: "$(add) Add a command…" },
-        ...cmds.map((c) => ({
+        ...cmds.map((c, index) => ({
           label: `${c.start ? "$(debug-start) " : ""}${c.label}`,
           description: c.command,
           detail: c.cwd ? `in ${c.cwd}` : undefined,
           c,
           buttons: [
             { iconPath: new vscode.ThemeIcon(c.start ? "debug-stop" : "debug-start"), tooltip: c.start ? "Do not run on Start Project" : "Run on Start Project" },
-            { iconPath: new vscode.ThemeIcon("arrow-up"), tooltip: "Move up" },
-            { iconPath: new vscode.ThemeIcon("arrow-down"), tooltip: "Move down" },
+            ...(index ? [{ iconPath: new vscode.ThemeIcon("arrow-up"), tooltip: "Move up" }] : []),
+            ...(index < cmds.length - 1 ? [{ iconPath: new vscode.ThemeIcon("arrow-down"), tooltip: "Move down" }] : []),
             { iconPath: new vscode.ThemeIcon("edit"), tooltip: "Edit" },
             { iconPath: new vscode.ThemeIcon("trash"), tooltip: "Delete" },
           ],
@@ -511,29 +524,41 @@ export class Ops {
       ];
     };
     build();
-    qp.onDidAccept(async () => {
-      const sel = qp.selectedItems[0];
-      if (sel && !sel.c) {
-        qp.hide();
-        const c = await this.askCommand();
-        if (c) await this.store.update(p.id, { runCommands: [...(this.store.byId(p.id)?.runCommands ?? []), c] });
+    const editCommand = async (existing?: RunCommand): Promise<void> => {
+      qp.hide();
+      const edited = await this.askCommand(existing);
+      const current = this.store.byId(p.id);
+      if (!current) return;
+      if (edited) {
+        const runCommands = existing
+          ? current.runCommands.map(c => c.id === existing.id ? edited : c)
+          : [...current.runCommands, edited];
+        await this.store.update(p.id, { runCommands });
       }
+      await this.manageCommands(current);
+    };
+    qp.onDidAccept(() => {
+      const sel = qp.selectedItems[0];
+      if (sel) void editCommand(sel.c);
     });
     qp.onDidTriggerItemButton(async ({ item, button }) => {
       const cur = this.store.byId(p.id);
       if (!cur || !item.c) return;
       const list = [...cur.runCommands];
-      const i = list.findIndex((x) => x.id === item.c?.id);
+      const i = list.findIndex(x => x.id === item.c?.id);
       if (i < 0) return;
       const tip = button.tooltip ?? "";
-      if (tip === "Delete") list.splice(i, 1);
-      else if (tip === "Move up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      if (tip === "Edit") return editCommand(list[i]);
+      if (tip === "Delete") {
+        qp.hide();
+        if (await confirmAction(`Delete “${list[i].label}”?`, "Delete Command", list[i].command)) {
+          await this.store.update(p.id, {runCommands: cur.runCommands.filter(c => c.id !== item.c?.id)});
+        }
+        return this.manageCommands(cur);
+      }
+      if (tip === "Move up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
       else if (tip === "Move down" && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
       else if (tip.includes("Start Project")) list[i] = { ...list[i], start: !list[i].start };
-      else if (tip === "Edit") {
-        const edited = await this.askCommand(list[i]);
-        if (edited) list[i] = edited;
-      }
       await this.store.update(p.id, { runCommands: list });
       build();
     });
@@ -543,6 +568,7 @@ export class Ops {
 
   /** Runs your usual "start" commands, each in its own terminal. */
   async startProject(arg?: DockProject): Promise<void> {
+    if (!this.terminals.canRun()) return;
     const p = await this.projectOr(arg, "Start which project?");
     if (!p) return;
     let starters = p.runCommands.filter((c) => c.start);
@@ -559,7 +585,8 @@ export class Ops {
       );
       if (!chosen?.length) return;
       const chosenIds = new Set(chosen.map((c) => c.o.id));
-      const all = options.map((o) => ({ ...o, start: chosenIds.has(o.id) ? true : (o as RunCommand).start }));
+      const all = options.filter(o => chosenIds.has(o.id) || p.runCommands.some(c => c.id === o.id))
+        .map(o => ({ ...o, start: chosenIds.has(o.id) }));
       await this.store.update(p.id, { runCommands: all as RunCommand[] });
       starters = all.filter((c) => c.start) as RunCommand[];
     }
@@ -713,14 +740,15 @@ export class Ops {
     );
     if (!picked?.length) return;
     const sum = picked.reduce((n, x) => n + x.r.bytes, 0);
-    const answer = await vscode.window.showWarningMessage(
-      `Remove ${picked.length} folder${picked.length === 1 ? "" : "s"} (${formatBytes(sum)})?`,
-      { modal: true, detail: "They can be rebuilt later, for example with npm install. Your own files are not touched." },
-      "Move to Trash",
-      "Delete Forever",
-    );
-    if (!answer) return;
-    const trash = answer === "Move to Trash";
+    const title = `Remove ${picked.length} folder${picked.length === 1 ? "" : "s"} (${formatBytes(sum)})?`;
+    const answer = await vscode.window.showQuickPick([
+      { label: "Cancel" },
+      { label: "Move to Trash", detail: "You can restore the folders until the Trash is emptied." },
+      { label: "Delete Forever", detail: "Permanently delete the selected folders and everything inside them." },
+    ], { title, placeHolder: "Choose how to remove the selected folders." });
+    if (!answer || !["Move to Trash", "Delete Forever"].includes(answer.label)) return;
+    const trash = answer.label === "Move to Trash";
+    if (!trash && !await confirmAction(title, "Delete Forever", "This action cannot be undone.")) return;
     let done = 0;
     let freed = 0;
     const failed: string[] = [];
@@ -792,17 +820,33 @@ export class Ops {
   // ================================================================ sets
 
   private async pickMembers(title: string, preselected: string[]): Promise<string[] | undefined> {
+    // Keep the primary folder first even when a different project was opened recently.
+    const order = new Map(preselected.map((id, i) => [id, i]));
+    const projects = this.recent().sort((a, b) => (order.get(a.id) ?? order.size) - (order.get(b.id) ?? order.size));
     const picked = await vscode.window.showQuickPick(
-      this.recent().map((p) => ({ label: p.name, description: displayPath(vscode.Uri.parse(p.uri)), picked: preselected.includes(p.id), id: p.id })),
+      projects.map((p) => ({ label: p.name, description: displayPath(vscode.Uri.parse(p.uri)), picked: order.has(p.id), id: p.id })),
       { canPickMany: true, placeHolder: title, matchOnDescription: true },
     );
-    return picked?.map((x) => x.id);
+    if (!picked) return undefined;
+    const selected = new Set(picked.map(x => x.id));
+    return projects.filter(p => selected.has(p.id)).map(p => p.id);
+  }
+
+  private validateSetName(name: string, currentId?: string): string | undefined {
+    const value = name.trim().toLowerCase();
+    if (!value) return "Enter a set name.";
+    if (this.store.sets.some(s => s.id !== currentId && s.name.toLowerCase() === value)) {
+      return "A set with this name already exists. Choose another name.";
+    }
+    return undefined;
   }
 
   async createSet(preselected: DockProject[] = []): Promise<void> {
     const ids = await this.pickMembers("Choose the projects for this set (for example: web, api and infra)", preselected.map((p) => p.id));
     if (!ids?.length) return;
-    const name = await vscode.window.showInputBox({ prompt: "Name this set", placeHolder: "My product" });
+    const name = await vscode.window.showInputBox({
+      prompt: "Name this set", placeHolder: "My product", validateInput: name => this.validateSetName(name),
+    });
     if (!name?.trim()) return;
     await this.store.createSet(name, ids);
     vscode.window.setStatusBarMessage(`Created the set “${name.trim()}”`, 3000);
@@ -814,12 +858,14 @@ export class Ops {
   }
 
   async renameSet(set: DockSet): Promise<void> {
-    const v = await vscode.window.showInputBox({ prompt: "Set name", value: set.name });
+    const v = await vscode.window.showInputBox({
+      prompt: "Set name", value: set.name, validateInput: name => this.validateSetName(name, set.id),
+    });
     if (v?.trim()) await this.store.updateSet(set.id, { name: v.trim() });
   }
 
   async deleteSet(set: DockSet): Promise<void> {
-    const ok = await vscode.window.showWarningMessage(`Delete the set “${set.name}”? Your projects stay in Dock.`, { modal: true }, "Delete Set");
+    const ok = await confirmAction(`Delete the set “${set.name}”?`, "Delete Set", "The projects and their files will stay in place.");
     if (ok) await this.store.deleteSet(set.id);
   }
 

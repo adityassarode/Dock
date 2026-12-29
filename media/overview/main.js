@@ -6,7 +6,7 @@
   let data,
     report,
     tab = "projects",
-    query = "",
+    query = host.getState()?.query || "",
     caseFilter = "All",
     page = 0;
   const el = (tag, cls, ...children) => {
@@ -47,6 +47,11 @@
       draw();
     });
     function draw() {
+      host.setState({ query });
+      const terms = query.toLowerCase().trim().split(/\s+/);
+      filters
+        .querySelectorAll("button")
+        .forEach((b) => b.setAttribute("aria-pressed", String(terms.includes(b.textContent))));
       const matches = data.projects.filter((p) => {
         const flags = [
           p.pause && "@paused",
@@ -56,11 +61,7 @@
           p.terminal && "@terminal",
         ].filter(Boolean);
         const fields = [p.name, p.path, p.kind, p.branch, p.pause?.step, p.pause?.file, p.note].join(" ").toLowerCase();
-        return query
-          .toLowerCase()
-          .trim()
-          .split(/\s+/)
-          .every((term) => (tags.includes(term) ? flags.includes(term) : fields.includes(term)));
+        return terms.every((term) => (tags.includes(term) ? flags.includes(term) : fields.includes(term)));
       });
       list.replaceChildren();
       if (!matches.length)
@@ -71,7 +72,7 @@
         );
       for (const p of matches) {
         const pause = p.pause;
-        const actions = [button("Open", "open", p.id)];
+        const actions = [p.missing ? button("Locate folder…", "relink", p.id) : button("Open", "open", p.id)];
         if (!p.missing) {
           if (pause) actions.unshift(button("Resume", "resume", p.id, "primary"));
           actions.push(button(pause ? "Update pause" : "Pause", "pause", p.id));
@@ -102,7 +103,6 @@
         list.append(line(details, ...actions));
       }
     }
-    draw();
     const filters = el(
       "div",
       "filters",
@@ -110,7 +110,11 @@
         button(
           tag,
           () => {
-            const words = query.trim().split(/\s+/).filter(Boolean);
+            const words = query
+              .trim()
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((word) => (word.toLowerCase() === tag ? tag : word));
             input.value = query = (words.includes(tag) ? words.filter((t) => t !== tag) : [...words, tag]).join(" ");
             input.focus();
             draw();
@@ -120,12 +124,17 @@
         ),
       ),
     );
+    draw();
     const sets = el("section");
     if (data.sets.length)
       sets.append(
         title("Project sets"),
         ...data.sets.map((s) =>
-          line(el("strong", "", s.name, muted(" · " + s.count + " projects")), button("Start set…", "startSet", s.id)),
+          line(
+            el("strong", "", s.name, muted(" · " + s.count + (s.count === 1 ? " project" : " projects"))),
+            button("Open set", "openSet", s.id),
+            data.trusted && button("Start set…", "startSet", s.id),
+          ),
         ),
       );
     return el(
@@ -244,7 +253,11 @@
             el(
               "tr",
               "",
-              row.map((value) => el("td", "", value)),
+              row.map((value, index) => {
+                const cell = el("td", "", value);
+                cell.dataset.label = labels[index];
+                return cell;
+              }),
             ),
           ),
         ),
@@ -279,6 +292,9 @@
         ]),
       ),
     );
+    if (!cases.some((c) => c.before && c.after)) {
+      view.append(el("p", "bad", "No case IDs match. Check that both reports use the same dataset and stable IDs."));
+    }
     const outcomes = ["Regression", "Recovery", "Failing", "Passing", "Added", "Removed"];
     const list = el("div");
     const filters = el("div", "filters");
@@ -293,6 +309,7 @@
               caseFilter = k;
               page = 0;
               update();
+              filters.querySelector(".primary")?.focus({ preventScroll: true });
             },
             null,
             k === caseFilter ? "primary" : "link",
@@ -326,12 +343,14 @@
               button("Previous", () => {
                 page--;
                 update();
+                filters.scrollIntoView();
               }),
             muted("Page " + (page + 1) + " of " + Math.ceil(rows.length / 50)),
             start + 50 < rows.length &&
               button("Next", () => {
                 page++;
                 update();
+                filters.scrollIntoView();
               }),
           ),
         );

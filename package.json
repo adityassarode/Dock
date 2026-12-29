@@ -2,7 +2,7 @@
   "name": "dock",
   "displayName": "Dock – Project Manager & Switcher",
   "description": "Browse files across repositories without switching windows. Find projects by name or note, open related folders together, and run saved commands.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "adityassarode",
   "author": {
     "name": "Aditya Sarode"
@@ -446,6 +446,7 @@
       {
         "command": "dock.files.refresh",
         "title": "Refresh Files",
+        "category": "Dock",
         "icon": "$(refresh)"
       },
       {
@@ -599,6 +600,10 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "dock.addToDock",
+          "when": "false"
+        },
+        {
           "command": "dock.addToWorkspace",
           "when": "false"
         },
@@ -652,10 +657,6 @@
         },
         {
           "command": "dock.files.openToSide",
-          "when": "false"
-        },
-        {
-          "command": "dock.files.refresh",
           "when": "false"
         },
         {

@@ -16,6 +16,8 @@ export function normalizeRequirement(raw: string): string {
   return name + extras.replace(/\s/g, "") + compact + line.slice(head.length);
 }
 
+export const isAssignment = (line: string): boolean => /^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=(?!=)/.test(line.trim());
+
 type Batch = { entries: PersonalEntry[]; skipped: number } | { error: string };
 
 /** Parse clipboard lines. Never include their contents in diagnostics. */
@@ -37,7 +39,7 @@ export function parsePersonalLines(text: string, keys: boolean, saved: ReadonlyS
       entry = { name, value };
     } else {
       // Catch a .env block pasted into the non-secret list. Allow package==version.
-      if (!oneLine(line) || /^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=(?!=)/.test(line)) {
+      if (!oneLine(line) || isAssignment(line)) {
         return { error: `Line ${index + 1} needs a package line, like fastapi==0.115.0. Use My API Keys for variables.` };
       }
       entry = { name: normalizeRequirement(line) };

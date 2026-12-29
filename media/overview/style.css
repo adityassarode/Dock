@@ -183,3 +183,51 @@ tbody tr:hover {
     margin-top: 8px;
   }
 }
+
+.filters button[aria-pressed="true"] {
+  color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+  background: var(--vscode-inputOption-activeBackground, var(--vscode-list-hoverBackground));
+  border-color: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+}
+th {
+  white-space: nowrap;
+}
+td {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  table,
+  tbody,
+  tr {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  tr {
+    border-top: 1px solid var(--vscode-panel-border);
+    padding: 10px 0;
+  }
+  td {
+    display: grid;
+    grid-template-columns: minmax(92px, 31%) minmax(0, 1fr);
+    gap: 10px;
+    max-width: none;
+    border: 0;
+    padding: 3px 0;
+  }
+  td::before {
+    content: attr(data-label);
+    color: var(--vscode-descriptionForeground);
+  }
+  td:first-child {
+    font-weight: 600;
+  }
+  .heading {
+    margin-top: 18px;
+  }
+}

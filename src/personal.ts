@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { keyName, normalizeRequirement, oneLine, parsePersonalLines, PersonalEntry as Entry } from "./core/personal";
+import { isAssignment, keyName, normalizeRequirement, oneLine, parsePersonalLines, PersonalEntry as Entry } from "./core/personal";
 
 type ListId = "dock.apiKeys" | "dock.requirements";
 
@@ -102,6 +102,7 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
       validateInput: raw => {
         if (!oneLine(raw)) return "Enter one non-empty line.";
         const text = normalize(raw);
+        if (!this.keys && isAssignment(text)) return "Use My API Keys for environment variables.";
         if (this.keys && !keyName.test(text)) return "Use letters, numbers and underscores. Start with a letter or underscore.";
         if (old !== text && entries.some(e => e.name === text)) return "That entry is already saved.";
         return undefined;
@@ -109,7 +110,10 @@ export class PersonalList implements vscode.TreeDataProvider<string> {
     });
     if (!input) return;
     const name = normalize(input);
-    if (!this.keys) return this.update(old, { name });
+    if (!this.keys) {
+      if (oneLine(name) && !isAssignment(name)) await this.update(old, { name });
+      return;
+    }
     const value = await vscode.window.showInputBox({
       title: action + " API Key",
       prompt: old ? "Enter a new value or leave blank to keep the saved value." : "Value for " + name,

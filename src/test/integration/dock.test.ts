@@ -55,6 +55,24 @@ suite("Dock in a real VS Code", () => {
     await vscode.window.tabGroups.close(tabs()[0]);
   });
 
+  test("Find Projects and all Overview shortcuts open the expected editors without duplicates", async () => {
+    for (const [command, title] of [
+      ["dock.findProjects", "Find Projects"], ["dock.overview", "Dock Overview"],
+      ["dock.agents", "Dock Overview"], ["dock.evaluations", "Dock Overview"],
+    ]) {
+      await vscode.commands.executeCommand(command);
+      for (let i = 0; i < 40 && vscode.window.tabGroups.activeTabGroup.activeTab?.label !== title; i++) await sleep(100);
+      const active = vscode.window.tabGroups.activeTabGroup.activeTab;
+      assert.strictEqual(active?.label, title, command);
+      assert.ok(active?.input instanceof vscode.TabInputWebview);
+      const views = vscode.window.tabGroups.all.flatMap(g => g.tabs).filter(tab => tab.label === title);
+      assert.strictEqual(views.length, 1);
+    }
+    const panels = vscode.window.tabGroups.all.flatMap(g => g.tabs)
+      .filter(tab => tab.label === "Find Projects" || tab.label === "Dock Overview");
+    await vscode.window.tabGroups.close(panels);
+  });
+
   test("the Dock view can be focused and refreshed", async () => {
     await vscode.commands.executeCommand("dock.projects.focus");
     await vscode.commands.executeCommand("dock.files.refresh");

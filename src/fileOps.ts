@@ -1,5 +1,7 @@
 import * as vscode from "vscode";
+import { confirmAction } from "./prompts";
 import * as path from "path";
+import { validateEntryName } from "./core/workspace";
 import { ProjectsTree } from "./projectsTree";
 import { baseName, parentOf, toUri } from "./util";
 
@@ -47,19 +49,16 @@ export function targets(tree: ProjectsTree, arg: unknown, all?: unknown): vscode
   return tree.selectedFiles().map((n) => n.uri);
 }
 
-const BAD_NAME = /[\\:*?"<>|]/;
-function validateName(v: string): string | undefined {
-  const t = v.trim();
-  if (!t) return "Please type a name.";
-  if (BAD_NAME.test(t)) return 'These characters are not allowed: \\ : * ? " < > |';
-  return undefined;
+function validateName(value: string): string | undefined {
+  if (/[\/]/.test(value)) return "Enter a name without folder separators.";
+  return validateEntryName(value, "file").error;
 }
 
 export async function renameItem(tree: ProjectsTree, arg: unknown): Promise<void> {
   const uri = toUri(arg) ?? tree.selectedFiles()[0]?.uri;
   if (!uri) return;
   const name = await vscode.window.showInputBox({ prompt: "New name", value: baseName(uri), validateInput: validateName });
-  if (!name || name === baseName(uri)) return;
+  if (!name || validateName(name) || name.trim() === baseName(uri)) return;
   const edit = new vscode.WorkspaceEdit();
   edit.renameFile(uri, vscode.Uri.joinPath(parentOf(uri), name.trim()), { overwrite: false });
   if (!(await vscode.workspace.applyEdit(edit))) vscode.window.showErrorMessage("Could not rename. A file with that name may already exist.");
@@ -67,15 +66,36 @@ export async function renameItem(tree: ProjectsTree, arg: unknown): Promise<void
 }
 
 export async function trashItems(tree: ProjectsTree, arg: unknown, all?: unknown): Promise<void> {
-  const uris = targets(tree, arg, all);
+  // A mixed tree selection may also contain a saved project or a file shortcut.
+  // Neither is a child file to delete from disk.
+  const isChild = (item: unknown) => (item as { kind?: string } | undefined)?.kind === "file";
+  if (arg && !isChild(arg)) return;
+  const selected = Array.isArray(all) && all.length ? all.filter(isChild).map(toUri) :
+    arg ? [toUri(arg)] : tree.selectedFiles().map(n => n.uri);
+  const unique = new Map<string, vscode.Uri>();
+  for (const uri of selected) {
+    if (!uri) continue;
+    const root = tree.rootFor(uri);
+    if (root && root.toString() !== uri.toString()) unique.set(uri.toString(), uri);
+  }
+  const uris = [...unique.values()].filter(u =>
+    ![...unique.values()].some(parent => parent !== u && u.scheme === parent.scheme &&
+      u.authority === parent.authority && u.path.startsWith(parent.path + "/")));
   if (!uris.length) return;
   const what = uris.length === 1 ? `“${baseName(uris[0])}”` : `${uris.length} items`;
-  const ok = await vscode.window.showWarningMessage(`Move ${what} to the Trash?`, { modal: true }, "Move to Trash");
-  if (ok !== "Move to Trash") return;
-  const edit = new vscode.WorkspaceEdit();
-  for (const u of uris) edit.deleteFile(u, { recursive: true, ignoreIfNotExists: true });
-  await vscode.workspace.applyEdit(edit);
-  tree.refresh();
+  if (!await confirmAction(`Move ${what} to the Trash?`, "Move to Trash", uris.map(u => u.fsPath).join(" · "))) return;
+  const dirty = vscode.workspace.textDocuments.some(doc => doc.isDirty && uris.some(uri =>
+    uri.scheme === doc.uri.scheme && uri.authority === doc.uri.authority &&
+    (doc.uri.path === uri.path || doc.uri.path.startsWith(uri.path + "/"))));
+  if (dirty) {
+    void vscode.window.showWarningMessage("Save or discard edits in the selected files before moving them to the Trash.");
+    return;
+  }
+  try {
+    for (const uri of uris) await vscode.workspace.fs.delete(uri, { recursive: true, useTrash: true });
+  } finally {
+    tree.refresh();
+  }
 }
 
 export async function copyPath(tree: ProjectsTree, arg: unknown, relative: boolean): Promise<void> {

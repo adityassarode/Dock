@@ -79,7 +79,7 @@ export class AttentionService implements vscode.Disposable {
     const parts: string[] = [];
     const worst = hit.intel?.issues.find((i) => i.severity !== "info");
     if (worst) parts.push(worst.title.toLowerCase());
-    if (hit.status?.dirty) parts.push("changes not saved in git");
+    if (hit.status?.dirty) parts.push("uncommitted changes");
     if (hit.status?.ahead) parts.push(`${hit.status.ahead} commit${hit.status.ahead === 1 ? "" : "s"} not pushed`);
     return parts.join(", ");
   }
