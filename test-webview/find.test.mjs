@@ -49,9 +49,9 @@ test("results: new projects, already in Dock, could not scan, and where it looke
   assert.match(text, /you removed it before/);
   assert.match(text, /shortcut/);
   assert.match(text, /1,204 folders/);
-  // ticked by default: everything except the nested one
-  assert.equal(await o.page.locator("input[type=checkbox]:checked").count(), 3);
-  assert.equal(await o.page.locator("button.primary").innerText(), "Add 3 selected");
+  // Large scans must never select unseen projects by default.
+  assert.equal(await o.page.locator("input[type=checkbox]:checked").count(), 0);
+  assert.equal(await o.page.locator("button.primary").isDisabled(), true);
   // the already-added section is collapsed, the failures are open
   assert.equal(await o.page.locator("details", { hasText: "Already in Dock" }).evaluate((d) => d.open), false);
   assert.equal(await o.page.locator("details", { hasText: "Could not scan" }).evaluate((d) => d.open), true);
@@ -64,6 +64,7 @@ test("results: new projects, already in Dock, could not scan, and where it looke
 test("select all, select none, add: sends only the ticked paths, then moves them to 'Already in Dock'", async () => {
   const o = await start();
   await send(o.page, result({ fresh: [fresh("a"), fresh("b"), fresh("inner", { nestedIn: "a" })] }));
+  await o.page.locator("button", { hasText: "Select all" }).click();
   await o.page.locator("button", { hasText: "Select none" }).click();
   assert.equal(await o.page.locator("button.primary").isDisabled(), true);
   await o.page.locator('input[aria-label="Add b"]').check();
@@ -138,5 +139,27 @@ test("names and paths from the computer are text, never HTML", async () => {
   assert.equal(await o.page.evaluate(() => window.__pwned), undefined);
   assert.equal(await o.page.locator("img").count(), 0);
   assert.ok((await o.page.locator("body").innerText()).includes(evil));
+  await done(o);
+});
+
+test("filters keep explicit choices visible for review, including on narrow screens", async () => {
+  const o = await start();
+  const p = o.page;
+  await p.setViewportSize({width:370,height:760});
+  const data = result({fresh:[fresh("Atlas"), fresh("Orbit", {kind:"Node.js",source:"package.json"}), fresh("Docs")]});
+  await send(p, data);
+  await p.getByLabel("Add Atlas").check();
+  await p.getByLabel("Project type").selectOption("Node.js");
+  assert.match(await p.locator("body").innerText(), /1 selected outside filter/);
+  await p.getByRole("button", {name:"Select all top-level"}).click();
+  await p.getByRole("button", {name:"Review selection"}).click();
+  assert.equal(await p.locator('input[type="checkbox"]').count(),2);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await p.getByRole("button", {name:"Show all"}).click();
+  await p.getByLabel("Search projects").fill("package.json");
+  assert.equal(await p.locator('input[type="checkbox"]').count(),1);
+  await send(p, data);
+  await p.locator("button.primary").click();
+  assert.deepEqual((await posted(p,"add"))[0].paths,["/home/u/Atlas","/home/u/Orbit"]);
   await done(o);
 });

@@ -36,7 +36,8 @@ export class FindProjects {
   private scanning = false;
   /** Folders the person chose for this session. */
   private extra: string[] = [];
-  /** Only paths from the latest result may be added. The page cannot ask for anything else. */
+  /** Only paths from the latest scan can be revealed. Only new projects can be added. */
+  private revealable = new Set<string>();
   private offered = new Map<string, FreshProject>();
 
   constructor(
@@ -54,6 +55,7 @@ export class FindProjects {
     }
     const panel = vscode.window.createWebviewPanel("dock.findProjects", "Find Projects", vscode.ViewColumn.Active, {
       enableScripts: true,
+      retainContextWhenHidden: true,
       localResourceRoots: [vscode.Uri.joinPath(this.ctx.extensionUri, "media")],
     });
     this.panel = panel;
@@ -95,7 +97,7 @@ export class FindProjects {
         }
         case "reveal": {
           const p = String(m.path ?? "");
-          if (p) await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(p));
+          if (p && this.revealable.has(p)) await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(p));
           return;
         }
         case "add":
@@ -138,6 +140,7 @@ export class FindProjects {
       );
       const removed = this.store.ignored.map((u) => vscode.Uri.parse(u)).filter(isLocal).map((u) => u.fsPath);
       const cmp = compareWithRegistered(res.projects, registered, removed);
+      this.revealable = new Set([...cmp.fresh, ...cmp.already].map(f => f.shownPath));
       this.offered = new Map(cmp.fresh.map((f) => [f.shownPath, f]));
       const nestedName = (f: FreshProject): string | undefined => (f.nestedIn ? path.basename(f.nestedIn) : undefined);
       const row = (f: FreshProject | KnownProject): Row => ({
