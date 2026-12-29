@@ -24,7 +24,7 @@ Expand a project and select a file. Here, `routes.py` from Atlas API opens besid
 
 ## Add your first project
 
-Select **Dock** in the Activity Bar, then **Add a folder**. Use **+** beside **Projects** to add another folder, save an individual file, or clone a Git repository. You can also right-click a file or folder in Explorer and choose **Add to Dock**.
+Select **Dock** in the Activity Bar, then **Add a folder**. Use **+** beside **Projects** to save open folders, browse for another folder, add an individual file, or clone a Git repository. You can also right-click a file or folder in Explorer and choose **Add to Dock**.
 
 ![The Add your projects and files page in Dock’s VS Code walkthrough, with Add to Dock and Find My Projects actions.](images/add-projects.png)
 
@@ -125,7 +125,7 @@ You control where to paste. Dock leaves project files and installed packages unc
 
 ## Run project commands
 
-Right-click a project and choose **Run and Configure → Edit Commands…**. Mark the development server **Run on Start Project** and leave tests and linting available on demand. Each startup command gets its own terminal.
+In a trusted workspace, right-click a project and choose **Run and Configure → Edit Commands…**. Press **Enter** on a saved command to edit it. Mark the development server **Run on Start Project** and leave tests and linting available on demand. Each startup command gets its own terminal.
 
 <img src="images/commands.png" width="650" alt="Atlas API commands with the development server marked for startup and separate test and lint commands." />
 

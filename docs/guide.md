@@ -6,6 +6,8 @@ Open the Command Palette with **Ctrl+Shift+P** on Windows or Linux, or **⇧⌘P
 
 ## Build your library
 
+The **+** button beside Projects and **Dock: Add to Dock** open the same menu. Open workspace folders that you have already saved are excluded from **Add Open Folders**. **Dock: Refresh Files** reloads the project tree without running Git checks.
+
 | Starting point | Action |
 | --- | --- |
 | A folder or file in Explorer | Right-click it and choose **Add to Dock**. |
@@ -66,13 +68,13 @@ Run **Create Set…**, select the projects, and name the set, for example *Local
 
 <img src="../images/open-set.png" width="640" alt="The set picker lists Local stack and Search services with their project counts." />
 
-Use the set’s context menu to open it in this window or a new one, change its members, rename it, or delete it. Deleting a set leaves the projects on disk.
+Use the set’s context menu to open it in this window or a new one, change its members, rename it, or delete it. The first project stays primary when you edit the list unless you remove it. Give each set a unique name. Deleting a set leaves the projects on disk.
 
 <img src="../images/set-actions.png" width="255" alt="Set menu with actions to open or start the set, change its members, rename it, or delete it." />
 
 ### Start services
 
-Mark startup commands on each project, then right-click the set and select **Start Set…**. Review each folder and command before confirming. Dock skips projects with open Dock startup terminals, missing folders, or no startup commands. Commands with detected port conflicts start unchecked. A port can become occupied after review. Use **Ports and Terminals…** to inspect listeners and return to a terminal.
+In a trusted workspace, mark startup commands on each project, then right-click the set and select **Start Set…**. Review each folder and command before confirming. Dock skips projects with open Dock startup terminals, missing folders, or no startup commands. Commands with detected port conflicts start unchecked. A port can become occupied after review. Use **Ports and Terminals…** to inspect listeners and return to a terminal.
 
 In **Services → Configure…**, enter up to 12 comma-separated read-only endpoints such as `3000/health, 8000/ready`. Clear the field to remove them. Dock remembers them for this workspace. **Check now** makes an HTTP GET to each endpoint on `127.0.0.1` on the extension host. Each request times out after three seconds. Only 2xx responses count as healthy. Dock ignores response bodies and redirects. Startup and checks require a trusted workspace.
 
@@ -95,7 +97,7 @@ Run **Dock: Evaluations → Compare reports…**. Choose a baseline JSON file, t
 ]
 ```
 
-Dock also reads arrays under `cases`, `results`, and Promptfoo-style `results.results`, including cases with a boolean `success`. A pass followed by a failure is a regression. The reverse is a recovery. Added and removed cases have separate filters. Missing metrics are excluded from their averages. **Clear** drops the comparison without changing either file.
+Dock also reads arrays under `cases`, `results`, and Promptfoo-style `results.results`, including cases with a boolean `success`. The dashboard warns when the two reports have no matching IDs. Narrow editors show each case as labeled rows. A pass followed by a failure is a regression. The reverse is a recovery. Added and removed cases have separate filters. Missing metrics are excluded from their averages. **Clear** drops the comparison without changing either file.
 
 ## Copy personal entries
 
@@ -134,7 +136,7 @@ VS Code SecretStorage holds the API keys. Requirements use ordinary VS Code exte
 
 ## Run project commands
 
-1. Right-click the project and choose **Run and Configure → Edit Commands…**. Save commands that work in that directory, for example `npm run dev` and `npm test`.
+1. Right-click the project and choose **Run and Configure → Edit Commands…**. Select a saved command and press **Enter** to edit it. Save commands that work in that directory, for example `npm run dev` and `npm test`.
 2. Use **Run Command…** for one command. Use **Start Project** for your usual selection. If no startup commands are configured yet, Dock asks which ones to remember.
 3. Check each command before enabling it, especially after importing a list. Future starts can run saved commands immediately. Each startup command gets its own terminal.
 4. **Stop Project** closes terminals started for that project. A process that detached from its terminal may keep running.
@@ -158,7 +160,7 @@ Right-click a file inside a project for **Open to the Side**, **Rename…**, and
 | Drag a file to another folder | Moves the actual file on disk. |
 | **Move to Trash** | Removes the selected filesystem item. |
 | **Speed Up VS Code…** | Updates workspace folder settings to exclude selected directories from search and file watching. |
-| **Free Up Space…** | Lists potentially rebuildable folders by size. Review every selection before continuing. Older projects may be preselected. **Delete Forever** is permanent. |
+| **Free Up Space…** | Lists potentially rebuildable folders by size. Review every selection before continuing. Older projects may be preselected. **Delete Forever** requires a second confirmation and is permanent. |
 
 ## Git checks and privacy
 
