@@ -52,9 +52,9 @@ In the project switcher, combine a search term with `@paused`, `@dirty`, `@unpus
 
 ## Review Git notifications
 
-Open the **bell** beside Projects to see what needs attention across repositories. The list groups findings by priority. Select a finding to go to its source. Where available, use the wrench to apply a suggested fix, the information icon for details, or the × to dismiss it.
+Choose the **bell** beside Projects to open **Dock Notifications**. Search by filename or filter by project and priority. Expand an alert to read the full explanation, or choose **Open file** to jump to the affected line. **Review fix** shows the proposed `.gitignore` rules before you apply them. Dismiss an alert with **×** and restore it later under **Hidden**.
 
-<img src="images/notifications.png" width="680" alt="Dock notifications show a sample key in code, an unignored .env file with three actions, an unignored dependency folder, and uncommitted changes." />
+![Dock Notifications shows five alerts grouped by priority, including an unignored .env file, a sample key, generated folders, a model file and uncommitted changes.](images/notifications.png)
 
 Right-click a local project and choose **Project Checks → Check for Secrets** to scan for likely credentials and large files. An ignore rule cannot remove a tracked secret from Git history. Rotate any exposed credential with its provider.
 

@@ -162,7 +162,11 @@ Right-click a file inside a project for **Open to the Side**, **Rename…**, and
 
 ## Git checks and privacy
 
-**Show Notifications** groups findings by priority. Available actions depend on the finding. A suggested ignore fix adds lines to `.gitignore` and asks Git to verify the result. A file already tracked by Git stays tracked. If a credential has leaked, rotate it with its provider before cleaning up the repository.
+**Show Notifications** opens the same editor tab as the Projects bell. **Inbox** counts active alerts across saved projects. Search titles, project names and file paths, then narrow the results by project or priority. **Hidden** lets you restore one dismissed alert or all of them. **Checked** lists positive results from completed checks.
+
+Expand an alert to see the full message. **Open file** jumps to the reported line when available. **Show project** reveals the folder in the Dock sidebar. **Refresh** updates Git status and folder availability. In trusted workspaces, it also repeats the secret checks already run during this session.
+
+**Review fix** shows the proposed patterns. **Apply to .gitignore** adds the rules and asks Git to verify the result. [See an example review](../images/notification-review.png). A file already tracked by Git stays tracked. If a credential has leaked, rotate it with its provider before cleaning up the repository.
 
 **Check for Secrets** looks for recognized credentials and large files in a local project. Scans can miss secrets. Inspect staged changes before committing. Use **Clear Secret Check Results** to clear findings and **Show Hidden Notifications Again** to restore dismissed alerts.
 
