@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Updated the Marketplace README and user guide with 60 distinct dark-theme screenshots. New examples cover project discovery, Git notifications, resuming work, AI handoffs, starting a project set and copying selected entries.
+- Added quick links by task and clarified how removing a shortcut differs from deleting a file. This release changes documentation only.
+
 ## 0.4.2
 
 - File moves, Trash, disk cleanup, set deletion, and location setup now use the VS Code theme. Destructive choices default to Cancel. Permanent folder deletion requires a separate confirmation.

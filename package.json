@@ -2,7 +2,7 @@
   "name": "dock",
   "displayName": "Dock – Project Manager & Switcher",
   "description": "Browse files across repositories without switching windows. Find projects by name or note, open related folders together, and run saved commands.",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "publisher": "adityassarode",
   "author": {
     "name": "Aditya Sarode"
